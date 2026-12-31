@@ -25,7 +25,7 @@ const css = `
   .cc-eco-card__visual.is-scene canvas{opacity:0;transition:opacity .35s}.cc-eco-card__visual.is-scene canvas.is-on{opacity:1}`;
 
 let R = null, env = null, quality = 2, cards = [];
-function renderer() {
+export function renderer() {
   if (R) return R;
   R = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   R.domElement.addEventListener('webglcontextlost', () => { cards.forEach(c => c.cv.remove()); cards = []; });
