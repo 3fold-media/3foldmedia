@@ -34,6 +34,7 @@ CONCEPTS = [
         "category": "Branding & Design",
         "description": "A coffee brand in burnt orange and cream, from the cups and bags to the cafe sign.",
         "image": "Assets/Images/Work/kite.webp",
+        "reel": "Kite Coffee Instagram page",
         "alt": "Orange and cream Kite Coffee bag and paper cup with a bowl of coffee beans",
     },
     {
