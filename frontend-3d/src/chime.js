@@ -47,3 +47,16 @@ export function background(seen, dt) {
 export const meter = () => ({ state: ctx && ctx.state, ready: !!tap, hum: humGain && +humGain.gain.value.toFixed(3), base, clock: +clock.toFixed(1) });
 document.addEventListener("visibilitychange", () => { if (ctx) document.hidden ? ctx.suspend() : chime.on && ctx.resume(); });
 chime.meter = meter;
+// the sounds of the five stages further down the page, fetched only once sound is allowed
+let fx = null, sheet = null, asked = false, next = null;
+export const awake = () => !!ctx && ctx.state === "running";
+export function warmSounds() {
+  if (asked || !ctx) return; asked = true; const s = document.createElement("script"); s.src = "/static/design/js/stage-sounds.js?v=1"; document.head.append(s);
+  s.onload = () => decode(window.STAGE_SOUNDS.mp3).then(b => { sheet = b; if (next && performance.now() - next[2] < 1500) stageSound(next[0], next[1]); }).catch(() => {});
+}
+export function stageSound(kind, vol = 1) {
+  if (!chime.on || !awake()) return; if (!sheet) { next = [kind, vol, performance.now()]; return warmSounds(); }
+  const t = ctx.currentTime, [at, long] = window.STAGE_SOUNDS.at[kind]; if (fx) fx.gain.setTargetAtTime(0, t, .22);      // the one before makes room
+  const s = ctx.createBufferSource(); fx = ctx.createGain(); fx.gain.value = vol; s.buffer = sheet; s.connect(fx); fx.connect(out); s.start(t, at, long + .1); (chime.stages = chime.stages || []).push(kind);
+}
+export function hushStage() { if (fx && ctx) fx.gain.setTargetAtTime(0, ctx.currentTime, .08); }

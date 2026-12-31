@@ -120,6 +120,7 @@ function ribbon(curve, half, thick, twist, N = 900, M = 32) {
 }
 
 let S = null;
+export const heroPictures = {};
 const ctxReady = f => setTimeout(f, 30);
 export function initHero() {
   const hero = document.querySelector(".cc-hero"), media = hero && hero.querySelector(".cc-hero__media"); if (!media || S) return; if (reduced.matches) return hero.classList.add("no-3d");
@@ -146,6 +147,7 @@ export function initHero() {
   const cam = new THREE.PerspectiveCamera(26, 16 / 9, 1, 60); cam.position.set(0, .1, 13); const eye = { value: cam.position };
   let waiting = 2; const tex = (u, p) => { const t = new THREE.TextureLoader().load((window.HERO_TEX || {})[p] || u, () => waiting--, undefined, () => waiting--); t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; return { value: t }; };
   const film = tex("/static/Assets/Images/Chromatic/chromatic-knot.webp?v=1", "film"), orb = tex("/static/Assets/Images/Chromatic/chromatic-orb.webp?v=2", "orb");
+  heroPictures.orb = orb.value;
   const born = { value: 0 }, U = { born, flare: { value: 0 }, time: { value: 0 }, eye }, scene = new THREE.Scene(), pivot = new THREE.Group(), A = new THREE.Group(), B = new THREE.Group(), C = new THREE.Group(), D = new THREE.Group(); scene.add(pivot); pivot.add(A, B, C, D);
   const blend = { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor };
   const loop = a => { const c = new THREE.CatmullRomCurve3(a.map(p => new THREE.Vector3(...p)), true, "centripetal"); c.arcLengthDivisions = 900; return t => c.getPointAt((t / (Math.PI * 2) % 1 + 1) % 1); };
