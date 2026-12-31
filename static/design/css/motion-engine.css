@@ -173,7 +173,7 @@
     scroll-margin-top: 100px;
 }
 
-footer {
+.site-footer {
     padding-bottom: max(
         90px,
         env(safe-area-inset-bottom)

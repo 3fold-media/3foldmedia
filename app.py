@@ -7,13 +7,15 @@ from security import configure_security, register_security
 from performance import register_performance
 from asset_versioning import register_asset_versioning
 from vite_integration import register_vite
+from services_data import SERVICES, SERVICES_BY_SLUG, SCENES
+from work_data import CONCEPTS
 from pathlib import Path
 from functools import wraps
 from datetime import timedelta
 
 from flask import (
     Flask, render_template, request, jsonify,
-    redirect, url_for, session
+    redirect, url_for, session, abort
 )
 
 from dotenv import load_dotenv
@@ -100,13 +102,35 @@ def login_required(function):
 @app.route("/")
 def home():
 
-    return render_template("index.html")
+    return render_template("index.html", scenes=SCENES)
 
 
 @app.route("/services")
 def services():
 
-    return render_template("services.html")
+    return render_template("services.html", services=SERVICES)
+
+
+@app.route("/services/<slug>")
+def service_detail(slug):
+
+    service = SERVICES_BY_SLUG.get(slug)
+
+    if service is None:
+        abort(404)
+
+    position = SERVICES.index(service)
+
+    related = [
+        SERVICES[(position + step) % len(SERVICES)]
+        for step in (1, 2, 3)
+    ]
+
+    return render_template(
+        "service_detail.html",
+        service=service,
+        related=related
+    )
 
 
 @app.route("/about")
@@ -135,7 +159,8 @@ def work():
 
     return render_template(
         "work.html",
-        projects=projects
+        projects=projects,
+        concepts=CONCEPTS
     )
 
 
@@ -460,7 +485,10 @@ def create_enquiry():
     service = data.get("service", "").strip()
     message = data.get("message", "").strip()
 
-    if not name or not email or not service or not message:
+    service = service or "General enquiry"
+
+    # The public form asks for a WhatsApp number; email is optional.
+    if not name or not message or not (phone or email):
 
         return jsonify({
             "success": False,

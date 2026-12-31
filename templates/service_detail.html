@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="page-hero sd-hero">
+  <div class="container sd-hero__grid">
+
+    <div>
+      <p class="eyebrow">
+        <a href="{{ url_for('services') }}">Services</a> / {{ service.icon }}
+      </p>
+
+      <h1 class="page-hero__title">{{ service.headline }}</h1>
+
+      <p class="sd-hero__name">{{ service.title }}</p>
+
+      <p class="page-hero__lead">{{ service.intro }}</p>
+
+      <div class="sd-actions">
+        <a class="btn btn--primary btn--lg"
+           href="{{ url_for('contact', service=service.contact) }}">
+          Request a quote
+        </a>
+
+        <a class="btn btn--ghost btn--lg"
+           href="https://wa.me/971524437976?text={{ ('Hi 3FoldMedia, I would like to ask about ' ~ service.title ~ '.') | urlencode }}"
+           target="_blank"
+           rel="noopener noreferrer">
+          Ask on WhatsApp
+        </a>
+      </div>
+    </div>
+
+    <div class="sd-scene" data-scene="{{ service.scene }}" aria-hidden="true">
+      <img src="{{ url_for('static', filename='Assets/Images/Services/scenes/' ~ service.scene ~ '.webp') }}"
+           alt="" width="1000" height="680" decoding="async">
+    </div>
+
+  </div>
+</section>
+
+<section class="section sd-body">
+  <div class="container">
+
+    <h2 class="section__title">What you get</h2>
+
+    <ul class="sd-list">
+      {% for item in service["items"] %}
+      <li><span>{{ "%02d"|format(loop.index) }}</span>{{ item }}</li>
+      {% endfor %}
+    </ul>
+
+    <div class="sd-notes">
+      <div>
+        <h3>Good for</h3>
+        <p>{{ service.best_for }}</p>
+      </div>
+      <div>
+        <h3>How it starts</h3>
+        <p>Send us a message about your business. We suggest the right scope, agree on it with you and confirm the price before any work begins.</p>
+      </div>
+    </div>
+
+    <nav class="sd-next" aria-label="Other services">
+      <h2 class="section__title">Goes well with</h2>
+      <ul>
+        {% for other in related %}
+        <li>
+          <a href="{{ url_for('service_detail', slug=other.slug) }}">
+            <img src="{{ url_for('static', filename='Assets/Images/Services/scenes/' ~ other.scene ~ '.webp') }}"
+                 alt="" width="1000" height="680" loading="lazy" decoding="async">
+            <strong>{{ other.title }}</strong>
+            <span>{{ other.headline }}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </nav>
+
+  </div>
+</section>
+
+{% endblock %}

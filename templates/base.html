@@ -108,9 +108,15 @@
   <link rel="stylesheet"
         href="{{ url_for('static', filename='design/css/inner-pages.css') }}">
 
+  <link rel="stylesheet"
+        href="{{ url_for('static', filename='design/css/touches.css') }}">
+
+  <!-- One spacing scale for the whole site: keep this last -->
+  <link rel="stylesheet"
+        href="{{ url_for('static', filename='design/css/spacing.css') }}">
 </head>
 
-<body class="{% if request.endpoint in ['services', 'work', 'about', 'insights', 'contact', 'article_detail'] %}fm-inner{% endif %}">
+<body class="{% if request.endpoint in ['services', 'work', 'about', 'insights', 'contact', 'article_detail', 'service_detail'] %}fm-inner{% endif %}">
 
   <a class="skip-link" href="#main">Skip to main content</a>
 
@@ -150,11 +156,11 @@
             ('contact', 'Contact')
           ] %}
 
-          {% for endpoint, label in nav_items %}
+          {% for endpoint, label in nav_items if endpoint != 'insights' or has_insights %}
 
           <li>
             <a
-              class="nav__link {% if request.endpoint == endpoint %}is-active{% endif %}"
+              class="nav__link {% if request.endpoint == endpoint or (endpoint == 'services' and request.endpoint == 'service_detail') %}is-active{% endif %}"
               href="{{ url_for(endpoint) }}"
               {% if request.endpoint == endpoint %}aria-current="page"{% endif %}
             >{{ label }}</a>
@@ -235,7 +241,9 @@
           <li><a href="{{ url_for('services') }}">Services</a></li>
           <li><a href="{{ url_for('work') }}">Work</a></li>
           <li><a href="{{ url_for('about') }}">About</a></li>
+          {% if has_insights %}
           <li><a href="{{ url_for('insights') }}">Insights</a></li>
+          {% endif %}
           <li><a href="{{ url_for('contact') }}">Contact</a></li>
         </ul>
 
@@ -248,47 +256,47 @@
 
         <ul>
           <li>
-            <a href="{{ url_for('services') }}#branding-design">
+            <a href="{{ url_for('service_detail', slug='branding-design') }}">
               Branding &amp; Design
             </a>
           </li>
           <li>
-            <a href="{{ url_for('services') }}#web-development">
+            <a href="{{ url_for('service_detail', slug='web-development') }}">
               Web Development
             </a>
           </li>
           <li>
-            <a href="{{ url_for('services') }}#social-media">
+            <a href="{{ url_for('service_detail', slug='social-media') }}">
               Social Media Management
             </a>
           </li>
           <li>
-            <a href="{{ url_for('services') }}#paid-advertising">
+            <a href="{{ url_for('service_detail', slug='paid-advertising') }}">
               Paid Advertising
             </a>
           </li>
           <li>
-            <a href="{{ url_for('services') }}#video-editing">
+            <a href="{{ url_for('service_detail', slug='video-editing') }}">
               Creative &amp; Content Production
             </a>
           </li>
           <li>
-            <a href="{{ url_for('services') }}#seo">
+            <a href="{{ url_for('service_detail', slug='seo') }}">
               SEO &amp; Organic Growth
             </a>
           </li>
           <li>
-            <a href="{{ url_for('services') }}#lead-generation">
+            <a href="{{ url_for('service_detail', slug='lead-generation') }}">
               Lead Generation &amp; Sales
             </a>
           </li>
           <li>
-            <a href="{{ url_for('services') }}#analytics">
+            <a href="{{ url_for('service_detail', slug='analytics') }}">
               Analytics &amp; Business Intelligence
             </a>
           </li>
           <li>
-            <a href="{{ url_for('services') }}#ai-automation">
+            <a href="{{ url_for('service_detail', slug='ai-automation') }}">
               AI &amp; Business Automation
             </a>
           </li>
@@ -304,16 +312,24 @@
         <ul class="footer__contact">
 
           <li>
-            <a href="tel:+971508170056">
-              +971 50 817 0056
+            <a href="tel:+971524437976">
+              +971 52 443 7976
             </a>
           </li>
 
           <li>
-            <a href="https://wa.me/971508170056"
+            <a href="https://wa.me/971524437976"
                target="_blank"
                rel="noopener noreferrer">
               WhatsApp
+            </a>
+          </li>
+
+          <li>
+            <a href="https://www.instagram.com/3foldmedia.ae/"
+               target="_blank"
+               rel="noopener noreferrer">
+              Instagram @3foldmedia.ae
             </a>
           </li>
 
@@ -389,7 +405,7 @@
   <!-- Floating WhatsApp Button -->
   <a
     class="whatsapp-fab"
-    href="https://wa.me/971508170056?text=Hi%203FoldMedia%2C%20I%27d%20like%20to%20discuss%20a%20project."
+    href="https://wa.me/971524437976?text=Hi%203FoldMedia%2C%20I%27d%20like%20to%20discuss%20a%20project."
     target="_blank"
     rel="noopener noreferrer"
     aria-label="Chat with 3FoldMedia on WhatsApp"
@@ -445,9 +461,20 @@
           src="{{ url_for('static', filename='design/js/homepage.js') }}">
   </script>
   {% endif %}
+  {% if request.endpoint in ['home', 'services', 'service_detail'] %}
+  <!-- Live 3D: hero sphere, service scenes, Collective Formula -->
+  <script defer
+          src="{{ url_for('static', filename='design/js/scroll-scenes.js') }}">
+  </script>
+  {% endif %}
   <!-- 3FoldMedia Motion Engine -->
 <script defer
   src="{{ url_for('static', filename='design/js/motion-engine.js') }}">
+</script>
+
+<!-- Small interactive touches: tilt, light, magnetic buttons -->
+<script defer
+  src="{{ url_for('static', filename='design/js/touches.js') }}">
 </script>
 </body>
 </html>

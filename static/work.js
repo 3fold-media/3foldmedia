@@ -26,6 +26,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 card.hidden = !matches;
 
+                if (
+                    matches &&
+                    card.animate &&
+                    !matchMedia("(prefers-reduced-motion: reduce)").matches
+                ) {
+
+                    card.animate(
+                        [
+                            { opacity: 0, translate: "0 26px" },
+                            { opacity: 1, translate: "0 0" }
+                        ],
+                        { duration: 520, easing: "cubic-bezier(.2,.8,.2,1)" }
+                    );
+
+                }
+
             });
 
         });

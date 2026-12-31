@@ -178,84 +178,75 @@
                 "branding-design",
                 "Identity",
                 "Branding & Design",
-                "Create a brand that is unmistakably yours.",
-                true
+                "Create a brand that is unmistakably yours."
             ),
 
             (
                 "web-development",
                 "Digital",
                 "Web Development",
-                "Digital experiences built to perform.",
-                true
+                "Digital experiences built to perform."
             ),
 
             (
                 "social-media",
                 "Connection",
                 "Social Media Management",
-                "Turn attention into meaningful connections.",
-                true
+                "Turn attention into meaningful connections."
             ),
 
             (
                 "paid-advertising",
                 "Reach",
                 "Paid Advertising",
-                "Reach the right people with the right message.",
-                true
+                "Reach the right people with the right message."
             ),
 
             (
                 "video-editing",
                 "Motion",
                 "Creative & Content Production",
-                "Stories designed to make people stop and look.",
-                true
+                "Stories designed to make people stop and look."
             ),
 
             (
                 "seo",
                 "Discovery",
                 "SEO & Organic Growth",
-                "Become easier to find and harder to ignore.",
-                true
+                "Become easier to find and harder to ignore."
             ),
 
             (
                 "lead-generation",
                 "Conversion",
                 "Lead Generation & Sales",
-                "Build a repeatable customer acquisition system.",
-                false
+                "Build a repeatable customer acquisition system."
             ),
 
             (
                 "analytics",
                 "Intelligence",
                 "Analytics & Business Intelligence",
-                "Turn complex data into confident decisions.",
-                false
+                "Turn complex data into confident decisions."
             ),
 
             (
                 "ai-automation",
                 "The future",
                 "AI & Business Automation",
-                "Build smarter workflows and more efficient businesses.",
-                true
+                "Build smarter workflows and more efficient businesses."
             )
 
         ] %}
 
         <ul class="cc-eco-grid">
 
-            {% for slug, category, title, description, has_image in divisions %}
+            {% for slug, category, title, description in divisions %}
 
             <li class="cc-eco-item cc-eco-{{ slug }}">
 
                 <a class="cc-eco-card"
-                   href="{{ url_for('services') }}#{{ slug }}">
+                   href="{{ url_for('service_detail', slug=slug) }}">
 
                     <div class="cc-eco-card__top">
 
@@ -274,99 +265,14 @@
                     <div class="cc-eco-card__visual"
                          aria-hidden="true">
 
-                        {% if has_image %}
-
                         <img
-                            src="{{ url_for('static', filename='Assets/Images/Services/' ~ slug ~ '.webp') }}"
+                            src="{{ url_for('static', filename='Assets/Images/Services/scenes/' ~ scenes[slug] ~ '.webp') }}"
                             alt=""
+                            width="1000"
+                            height="680"
                             loading="lazy"
                             decoding="async"
                         >
-
-                        {% elif slug == "lead-generation" %}
-
-                        <svg viewBox="0 0 320 200"
-                             class="cc-eco-graphic">
-
-                            <g fill="none"
-                               stroke="currentColor"
-                               stroke-width="1.5">
-
-                                <circle cx="160" cy="100" r="78"
-                                        opacity=".18"/>
-                                <circle cx="160" cy="100" r="58"
-                                        opacity=".35"/>
-                                <circle cx="160" cy="100" r="38"
-                                        opacity=".6"/>
-                                <circle cx="160" cy="100" r="18"/>
-
-                                <path d="M20 100H140"/>
-                                <path d="M280 100H180"/>
-                                <path d="M160 10V80"/>
-                                <path d="M160 190V120"/>
-
-                            </g>
-
-                            <g fill="currentColor">
-                                <circle cx="160" cy="100" r="8"/>
-                                <circle cx="70" cy="100" r="5"/>
-                                <circle cx="250" cy="100" r="5"/>
-                                <circle cx="160" cy="42" r="5"/>
-                                <circle cx="160" cy="158" r="5"/>
-                            </g>
-
-                        </svg>
-
-                        {% else %}
-
-                        <svg viewBox="0 0 320 200"
-                             class="cc-eco-graphic">
-
-                            <g fill="none"
-                               stroke="currentColor"
-                               opacity=".2">
-
-                                <path d="M30 40H290"/>
-                                <path d="M30 80H290"/>
-                                <path d="M30 120H290"/>
-                                <path d="M30 160H290"/>
-
-                            </g>
-
-                            <g fill="currentColor">
-
-                                <rect x="45" y="120"
-                                      width="30" height="45"
-                                      rx="5" opacity=".3"/>
-
-                                <rect x="95" y="90"
-                                      width="30" height="75"
-                                      rx="5" opacity=".45"/>
-
-                                <rect x="145" y="105"
-                                      width="30" height="60"
-                                      rx="5" opacity=".6"/>
-
-                                <rect x="195" y="65"
-                                      width="30" height="100"
-                                      rx="5" opacity=".8"/>
-
-                                <rect x="245" y="30"
-                                      width="30" height="135"
-                                      rx="5"/>
-
-                            </g>
-
-                            <path d="M60 100L110 70L160 85L210 45L260 10"
-                                  stroke="currentColor"
-                                  stroke-width="3"
-                                  stroke-linecap="round"
-                                  stroke-linejoin="round"
-                                  fill="none"/>
-
-                        </svg>
-
-                        {% endif %}
 
                     </div>
 
@@ -533,7 +439,7 @@
                 "Develop content, technology and campaigns in reviewable milestones."
             ),
             (
-                "Launch & Optimise",
+                "Launch & Optimize",
                 "Ship, monitor performance and improve based on data."
             )
         ] %}

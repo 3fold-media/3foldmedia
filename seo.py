@@ -4,6 +4,8 @@ import xml.etree.ElementTree as ET
 
 from flask import Response, request, url_for
 
+from services_data import SERVICES, SERVICES_BY_SLUG
+
 
 SITE_URL = os.getenv(
     "SITE_URL",
@@ -62,6 +64,34 @@ PAGE_SEO = {
 
 def register_seo(app, get_db):
 
+    def has_insights():
+        """True once at least one article is published."""
+
+        connection = get_db()
+
+        try:
+
+            return connection.execute(
+                "SELECT 1 AS found FROM articles WHERE published = 1 LIMIT 1"
+            ).fetchone() is not None
+
+        except Exception:
+
+            app.logger.exception("Could not check for articles.")
+            return False
+
+        finally:
+            connection.close()
+
+    @app.context_processor
+    def inject_navigation():
+
+        # Private pages do not use the public menu.
+        if request.path.startswith(("/admin", "/login")):
+            return {}
+
+        return {"has_insights": has_insights()}
+
     @app.context_processor
     def inject_seo():
 
@@ -74,6 +104,28 @@ def register_seo(app, get_db):
                 )
             }
         ).copy()
+
+        if request.endpoint == "service_detail":
+
+            service = SERVICES_BY_SLUG.get(
+                (request.view_args or {}).get("slug")
+            )
+
+            if service:
+
+                metadata["title"] = (
+                    service["title"] + " in UAE | 3FoldMedia"
+                )
+
+                metadata["description"] = service["description"]
+
+                metadata["image"] = SITE_URL + url_for(
+                    "static",
+                    filename=(
+                        "Assets/Images/Services/scenes/"
+                        + service["scene"] + ".webp"
+                    )
+                )
 
         if request.endpoint == "article_detail":
 
@@ -127,7 +179,7 @@ def register_seo(app, get_db):
 
         metadata["indexable"] = (
             request.endpoint in PAGE_SEO
-            or request.endpoint == "article_detail"
+            or request.endpoint in ("article_detail", "service_detail")
         )
 
         return {"seo": metadata}
@@ -155,9 +207,18 @@ def register_seo(app, get_db):
                     entry, "lastmod"
                 ).text = str(lastmod)[:10]
 
+        show_insights = has_insights()
+
         for endpoint in PAGE_SEO:
 
+            if endpoint == "insights" and not show_insights:
+                continue
+
             add_url(url_for(endpoint))
+
+        for service in SERVICES:
+
+            add_url(url_for("service_detail", slug=service["slug"]))
 
         connection = get_db()
 

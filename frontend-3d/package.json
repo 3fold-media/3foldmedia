@@ -1,0 +1,10 @@
+{
+  "name": "3foldmedia-3d",
+  "private": true,
+  "description": "Source of static/design/js/scroll-scenes.js. Run npm install and npm run build after a change.",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=iife --legal-comments=eof --outfile=../static/design/js/scroll-scenes.js"
+  },
+  "dependencies": { "three": "0.188.0" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

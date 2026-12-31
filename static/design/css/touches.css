@@ -1,0 +1,289 @@
+/* Small interactive touches, see touches.js */
+
+/* light under the pointer */
+.has-touch {
+    position: relative;
+}
+
+.has-touch::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    background: radial-gradient(
+        340px circle at var(--lx, 50%) var(--ly, 30%),
+        rgba(196, 181, 253, .2),
+        transparent 70%
+    );
+    opacity: 0;
+    transition: opacity .45s;
+    pointer-events: none;
+}
+
+.has-touch.is-lit::after {
+    opacity: 1;
+}
+
+.value-card.has-touch::after,
+.sd-notes > .has-touch::after {
+    background: radial-gradient(
+        300px circle at var(--lx, 50%) var(--ly, 30%),
+        rgba(133, 77, 255, .13),
+        transparent 70%
+    );
+}
+
+.fm-inner .value-card,
+.fm-inner .founder-card,
+.sd-notes > div {
+    transition: border-color .4s, box-shadow .4s;
+}
+
+.fm-inner .value-card.is-lit,
+.sd-notes > .is-lit {
+    border-color: rgba(117, 64, 217, .45);
+    box-shadow: 0 18px 44px -22px rgba(117, 64, 217, .45);
+}
+
+.fm-inner .founder-card.is-lit,
+.fm-inner .work-card.is-lit {
+    border-color: rgba(196, 181, 253, .55);
+}
+
+/* founders: the initials grow a little */
+.founder-card__initials {
+    transition: scale .6s cubic-bezier(.2, .8, .2, 1);
+}
+
+.founder-card.is-lit .founder-card__initials {
+    scale: 1.14;
+}
+
+/* buttons answer a press */
+.btn:active,
+.quick-pick:active {
+    scale: .96;
+}
+
+.btn {
+    transition: background-color .25s, border-color .25s, color .25s, scale .18s;
+}
+
+/* the 3F mark in the page headers */
+.fm-inner .page-hero,
+.fm-inner .work-hero {
+    overflow: hidden;
+}
+
+.fm-inner .page-hero:not(.sd-hero)::before,
+.fm-inner .work-hero::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 50% 3vw auto auto;
+    width: min(46vw, 760px);
+    aspect-ratio: 896 / 443;
+    background: linear-gradient(115deg, #854dff, #2e80ff 55%, #5eead4);
+    -webkit-mask: url("../../Assets/Images/3f-mark.svg") center / contain no-repeat;
+    mask: url("../../Assets/Images/3f-mark.svg") center / contain no-repeat;
+    opacity: .17;
+    translate: calc(var(--tx, 0) * 46px) calc(-42% + var(--ty, 0) * 34px);
+    pointer-events: none;
+}
+
+.fm-inner .work-hero::before {
+    inset: 50% 50% auto auto;
+    translate: calc(50% + var(--tx, 0) * 46px) calc(-42% + var(--ty, 0) * 34px);
+    opacity: .12;
+}
+
+@media (max-width: 760px) {
+    .fm-inner .page-hero:not(.sd-hero)::before,
+    .fm-inner .work-hero::before {
+        inset: 96px 4vw auto auto;
+        width: 78vw;
+        opacity: .13;
+        translate: calc(var(--tx, 0) * 60px) calc(var(--ty, 0) * 70px);
+    }
+}
+
+/* services page: live scene on top of every card */
+.fm-inner .division-card {
+    overflow: hidden;
+}
+
+.division-card__scene {
+    display: block;
+    margin: calc(clamp(24px, 3vw, 38px) * -1) calc(clamp(24px, 3vw, 38px) * -1) 26px;
+    border-radius: 0;
+}
+
+/* service pages: rows answer the pointer */
+.sd-list li {
+    transition: padding .35s cubic-bezier(.2, .8, .2, 1), color .25s, border-color .25s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .sd-list li:hover {
+        padding-left: 14px;
+        color: #7540d9;
+        border-color: #7540d9;
+    }
+}
+
+/* contact page */
+body.fm-inner .contact__form-wrap {
+    background:
+        radial-gradient(ellipse at 100% 0%, #5937a0 0%, transparent 58%),
+        radial-gradient(ellipse at 0% 100%, #1d3f86 0%, transparent 52%),
+        #120e1e;
+}
+
+.picks {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.picks legend {
+    padding: 0;
+    color: #fff;
+    font: 600 clamp(24px, 2.4vw, 32px)/1.15 "Space Grotesk", Inter, sans-serif;
+    letter-spacing: -.02em;
+}
+
+body.fm-inner .picks__hint {
+    margin: 6px 0 16px;
+    color: #c9c3da;
+    font-size: 15px;
+}
+
+.picks__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.quick-pick {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 16px;
+    background: rgba(8, 7, 14, .72);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12);
+    color: #f1eefa;
+    font: 500 clamp(12px, 3.3vw, 14px)/1.2 Inter, sans-serif;
+    cursor: pointer;
+    transition: background-color .2s, color .2s, box-shadow .2s, scale .18s;
+}
+
+.quick-pick img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 10 / 8;
+    object-fit: cover;
+    transition: scale .45s cubic-bezier(.2, .8, .2, 1);
+}
+
+.quick-pick span {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    min-height: 38px;
+    padding: 6px 4px;
+    text-align: center;
+}
+
+.quick-pick:hover img,
+.quick-pick[aria-pressed="true"] img {
+    scale: 1.08;
+}
+
+.quick-pick[aria-pressed="true"] {
+    background: var(--pick);
+    box-shadow: 0 0 0 2px var(--pick), 0 8px 26px -8px var(--pick);
+    color: #0d0b14;
+    font-weight: 600;
+}
+
+/* the tick */
+.quick-pick::after {
+    content: "";
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23120e1e' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 12.5l3.4 3.4L17 9'/%3E%3C/svg%3E") center / 100%;
+    opacity: 0;
+    scale: .3;
+    transition: scale .3s cubic-bezier(.3, 1.7, .5, 1), opacity .15s;
+}
+
+.quick-pick[aria-pressed="true"]::after {
+    opacity: 1;
+    scale: 1;
+}
+
+.quick-pick:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+}
+
+@media (min-width: 641px) {
+    .quick-pick img { aspect-ratio: 10 / 6; }
+}
+
+body.fm-inner .contact-form textarea {
+    min-height: 92px;
+}
+
+/* the message, written while they tap */
+.chat-preview {
+    display: flex;
+    justify-content: flex-end;
+}
+
+body.fm-inner .chat-preview__bubble {
+    max-width: 92%;
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: 18px 18px 4px 18px;
+    background: #1f7a5c;
+    color: #fff;
+    font-size: 15px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    transform-origin: 100% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn,
+    .quick-pick,
+    .quick-pick img,
+    .quick-pick::after,
+    .sd-list li,
+    .founder-card__initials,
+    .has-touch::after {
+        transition: none;
+    }
+}
+
+/* keep Pause and Sound clear of the WhatsApp button */
+@media (min-width: 641px) {
+    .is-3d-controls {
+        translate: 0 -62px;
+    }
+}
+
+.fm-inner .work-hero h1 {
+    margin-inline: auto;
+}

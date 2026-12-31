@@ -204,7 +204,7 @@ export default function AgencyIdentity({
                 className="ai-cta"
               >
                 {content.cta.label}
-                <span aria-hidden="true">â†—</span>
+                <span aria-hidden="true">↗</span>
               </a>
             )}
           </div>

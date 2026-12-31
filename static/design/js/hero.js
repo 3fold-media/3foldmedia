@@ -34,6 +34,9 @@
 
         async function playVideo() {
 
+            /* the live 3D sphere has replaced the film */
+            if (!video.dataset.src && !video.getAttribute("src")) return;
+
             if (!video.getAttribute("src")) {
                 video.src = video.dataset.src;
             }

@@ -289,51 +289,19 @@
 
     if (!service) return;
 
-    const select = form.querySelector(
-      'select[name="service"]'
-    );
+    const field = form.querySelector('input[name="service"]');
 
-    if (!select) return;
+    if (!field || service.length > 150) return;
 
-    const match = Array.from(select.options).find(
-      (option) => option.value === service
-    );
-
-    if (!match) return;
-
-    select.value = service;
+    field.value = service;
 
     const notice = $('#selectionNotice');
 
     if (notice) {
 
-      notice.textContent =
-        'You selected: ' +
-        match.textContent.trim() +
-        '. Tell us about your requirements to request a custom quotation.';
+      notice.textContent = 'You are asking about: ' + service + '.';
 
       notice.hidden = false;
-
-      select.addEventListener('change', () => {
-
-        const selected = select.selectedOptions[0];
-
-        if (!select.value || !selected) {
-
-          notice.hidden = true;
-
-          return;
-
-        }
-
-        notice.textContent =
-          'You selected: ' +
-          selected.textContent.trim() +
-          '. Tell us about your requirements to request a custom quotation.';
-
-        notice.hidden = false;
-
-      });
 
     }
 
@@ -436,128 +404,29 @@
 
       const fd = new FormData(form);
 
-      const name = read(fd, 'name');
-      const email = read(fd, 'email');
-      const phone = read(fd, 'phone');
-      const company = read(fd, 'company');
-      const website = read(fd, 'website');
-      const service = read(fd, 'service');
-      const budget = read(fd, 'budget');
-      const timeline = read(fd, 'timeline');
-      const details = read(fd, 'message');
-
-
-      /* Required field validation */
-
-      if (!name || !email || !service || !details) {
-
-        setStatus(
-          'Please complete all required fields.',
-          'error'
-        );
-
-        return;
-
-      }
-
-
-      /* Validate optional website */
-
-      if (website) {
-
-        try {
-
-          const parsed = new URL(website);
-
-          if (
-            !['http:', 'https:'].includes(parsed.protocol) ||
-            !parsed.hostname ||
-            parsed.username ||
-            parsed.password
-          ) {
-
-            throw new Error('Invalid website');
-
-          }
-
-        } catch {
-
-          setStatus(
-            'Please enter a valid website beginning with https:// or http://.',
-            'error'
-          );
-
-          return;
-
-        }
-
-      }
-
-
-      /* Format quotation for existing CRM */
-
-      const quotation = [
-
-        'QUOTATION REQUEST',
-
-        '------------------------------',
-
-        `Company: ${company || 'Not provided'}`,
-
-        `Website: ${website || 'Not provided'}`,
-
-        `Service: ${service}`,
-
-        `Budget: ${budget || 'Not specified'}`,
-
-        `Timeline: ${timeline || 'Not specified'}`,
-
-        '',
-
-        'PROJECT REQUIREMENTS',
-
-        '------------------------------',
-
-        details
-
-      ];
-
-      const message = quotation.join('\n');
-
-
-      /* Respect existing backend limits */
-
-      if (
-        name.length > 150 ||
-        email.length > 254 ||
-        phone.length > 50 ||
-        service.length > 150 ||
-        message.length > 5000
-      ) {
-
-        setStatus(
-          'Some information is too long. Please shorten your input.',
-          'error'
-        );
-
-        return;
-
-      }
-
-
-      /* Build API payload */
-
       const payload = {
-
-        name,
-        email,
-        service,
-        message
-
+        name: read(fd, 'name'),
+        phone: read(fd, 'phone'),
+        service: read(fd, 'service') || 'General enquiry',
+        message: [read(fd, 'picks'), read(fd, 'message')]
+          .filter(Boolean)
+          .join('\n')
       };
 
-      if (phone) {
-        payload.phone = phone;
+      if (!payload.message) {
+
+        setStatus('Please tap what you need, or write a few words.', 'error');
+
+        return;
+
+      }
+
+      if (!payload.name || !payload.phone) {
+
+        setStatus('Please add your name and WhatsApp number.', 'error');
+
+        return;
+
       }
 
 
@@ -616,7 +485,7 @@
 
           setStatus(
 
-            'Your quotation request has been received. Our team will contact you shortly.',
+            'Thank you! We got your message and will reply on WhatsApp soon.',
 
             'success'
 

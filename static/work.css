@@ -131,7 +131,7 @@
 .work-featured {
     position: absolute;
     top: 16px;
-    left: 16px;
+    right: 16px;
     background: #0064d6;
     color: white;
     padding: 6px 13px;
@@ -259,4 +259,18 @@
     .work-card:hover img {
         transform: none;
     }
+}
+
+/* Concept projects are 4:5 posters */
+.work-card--concept .work-image {
+    aspect-ratio: 4 / 5;
+}
+
+.work-note {
+    margin: 32px auto 0;
+    max-width: 620px;
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.7;
+    opacity: .75;
 }

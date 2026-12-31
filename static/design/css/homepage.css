@@ -512,3 +512,31 @@
         display: none;
     }
 }
+
+/* 3F watermark behind the "Nine disciplines" heading */
+
+.cc-ecosystem {
+    position: relative;
+    isolation: isolate;
+}
+
+.cc-ecosystem::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: clamp(28px, 3.5vw, 60px);
+    right: 2vw;
+    width: min(50vw, 860px);
+    aspect-ratio: 896 / 443;
+    background: url("../../Assets/Images/3f-mark.svg") center / contain no-repeat;
+    opacity: .06;
+    pointer-events: none;
+}
+
+@media (max-width: 760px) {
+    .cc-ecosystem::before {
+        top: 28px;
+        right: 3vw;
+        width: 84vw;
+    }
+}

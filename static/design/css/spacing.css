@@ -1,0 +1,279 @@
+/* ONE SPACING SCALE FOR THE WHOLE SITE
+   Change a distance here and it changes on every page. */
+
+:root {
+    --sp-section: clamp(56px, 7vw, 104px);  /* above and below every section */
+    --sp-block: clamp(28px, 3.4vw, 48px);   /* between a heading and its content, or two blocks */
+    --sp-card: clamp(14px, 1.5vw, 20px);    /* between cards */
+    --sp-inside: clamp(20px, 2.2vw, 30px);  /* inside a card */
+    --sp-text: 16px;                        /* between a title and its text */
+}
+
+/* ---------- sections ---------- */
+
+body .cc-ecosystem,
+body .eg-gallery,
+body .ai-section,
+body .fm-process,
+body .fm-closing,
+body.fm-inner main .section,
+body.fm-inner .work-section {
+    padding-block: var(--sp-section);
+}
+
+body.fm-inner .page-hero,
+body.fm-inner .work-hero {
+    min-height: 0;
+    padding-block: clamp(116px, 12.5vw, 184px) var(--sp-section);
+}
+
+/* the last thing in a section never adds space of its own */
+body.fm-inner main .section > .container > :last-child,
+body .page-hero .container > :last-child,
+body .work-hero .work-container > :last-child {
+    margin-bottom: 0;
+}
+
+/* ---------- headings ---------- */
+
+body .cc-eco-header,
+body .eg-gallery .eg-header,
+body main .section__head {
+    margin-bottom: var(--sp-block);
+}
+
+body .cc-eco-kicker,
+body main .section__head .eyebrow {
+    margin-bottom: var(--sp-text);
+}
+
+body.fm-inner .page-hero h1,
+body.fm-inner .work-hero h1,
+body .fm-process h2,
+body .fm-closing h2 {
+    margin-block: var(--sp-text) calc(var(--sp-text) * 1.25);
+}
+
+body.fm-inner .page-hero .eyebrow {
+    margin-bottom: 0;
+}
+
+body.fm-inner .page-hero .page-hero__lead,
+body.fm-inner .work-hero p {
+    margin-block: 0;
+}
+
+body.fm-inner .page-hero .page-hero__lead + .btn,
+body .fm-closing .fm-actions,
+body .sd-actions {
+    margin-top: var(--sp-block);
+}
+
+/* ---------- home ---------- */
+
+body .cc-eco-grid {
+    gap: var(--sp-card);
+}
+
+body .cc-eco-footer {
+    padding-block: var(--sp-block) 0;
+}
+
+body .eg-gallery .eg-footer {
+    margin-top: var(--sp-block);
+    padding-block: calc(var(--sp-block) * .8) 0;
+}
+
+body .eg-gallery .eg-grid {
+    row-gap: var(--sp-block);
+}
+
+body .ai-section .ai-main-grid {
+    padding-block: var(--sp-block);
+}
+
+body .ai-section .ai-diagram {
+    padding-block: 0;
+}
+
+body .ai-section .ai-principles-header {
+    margin-block: var(--sp-block) calc(var(--sp-block) * .7);
+}
+
+body .ai-section .ai-principles-grid {
+    gap: var(--sp-card);
+}
+
+body .ai-section .ai-section-footer {
+    margin-top: var(--sp-block);
+}
+
+body .fm-process .fm-steps {
+    margin-top: var(--sp-block);
+}
+
+/* ---------- inner pages ---------- */
+
+body.fm-inner .division-grid,
+body.fm-inner .work-grid,
+body.fm-inner .founders__grid,
+body.fm-inner .about__values,
+body .sd-notes,
+body .sd-next ul {
+    gap: var(--sp-card);
+}
+
+body.fm-inner .division-grid {
+    margin-block: 0;
+}
+
+body.fm-inner .division-card,
+body.fm-inner .value-card,
+body.fm-inner .founder-card__body,
+body.fm-inner .work-card-content,
+body .sd-notes > div {
+    padding: var(--sp-inside);
+}
+
+body .division-card__scene {
+    margin: calc(var(--sp-inside) * -1) calc(var(--sp-inside) * -1) var(--sp-inside);
+}
+
+body.fm-inner .division-card__title {
+    margin-block: 12px;
+}
+
+body.fm-inner .custom-quote,
+body.fm-inner .work-cta {
+    margin-top: var(--sp-block);
+    padding: var(--sp-block);
+}
+
+body.fm-inner .work-filters {
+    margin-bottom: var(--sp-block);
+}
+
+body.fm-inner .work-note {
+    margin-top: var(--sp-block);
+}
+
+body .sd-list {
+    margin-top: calc(var(--sp-block) * .5);
+}
+
+body .sd-notes {
+    margin-block: var(--sp-block);
+}
+
+body .sd-next ul {
+    margin-top: calc(var(--sp-block) * .6);
+}
+
+body.fm-inner .founder-card__photo {
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+}
+
+/* contact: one clean box instead of a box inside a box */
+body.fm-inner .contact__form-wrap {
+    padding: var(--sp-block);
+}
+
+body.fm-inner .contact__form-wrap .contact-form {
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+}
+
+/* contact details: one tidy row each, name left and value beside it */
+body.fm-inner .contact__details {
+    gap: 0;
+    margin-top: var(--sp-text);
+    border-top: 1px solid rgba(17, 17, 24, .1);
+}
+
+body.fm-inner .contact__details li {
+    grid-template-columns: 104px minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0 12px;
+    padding-block: 13px;
+    border-bottom: 1px solid rgba(17, 17, 24, .1);
+}
+
+body.fm-inner .contact__details .btn {
+    grid-column: 2;
+    width: auto;
+    min-height: 0;
+    justify-self: start;
+    margin-top: 4px;
+    padding: 6px 0 0;
+}
+
+body.fm-inner .contact__note {
+    margin-top: var(--sp-text);
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: .875rem;
+}
+
+body.fm-inner .form__status:empty {
+    display: none;
+}
+
+/* ---------- footer ---------- */
+
+body .site-footer {
+    padding-block: var(--sp-section) 28px;
+}
+
+/* footer lines up with the page above it */
+body .site-footer .container {
+    width: min(1440px, 100%);
+    max-width: 1440px;
+    padding-inline: clamp(20px, 5vw, 80px);
+}
+
+body .site-footer .footer__inner {
+    padding-bottom: var(--sp-block);
+}
+
+body .site-footer .footer__bottom {
+    padding-block: 24px 0;
+}
+
+/* ---------- phones ---------- */
+
+@media (max-width: 640px) {
+
+    /* the full list is on each service's own page */
+    body.fm-inner .division-card__list {
+        display: none;
+    }
+
+    body.fm-inner .division-card__cta {
+        margin-top: var(--sp-text);
+    }
+
+    body .site-footer .footer__inner {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        gap: 32px 20px;
+    }
+
+    body .site-footer .footer__brand,
+    body .site-footer .footer__col:last-child {
+        grid-column: 1 / -1;
+    }
+
+    /* room for the WhatsApp button under the last line */
+    body .site-footer {
+        padding-bottom: 84px;
+    }
+}
+
+/* the menu bar: a small clean shadow instead of a wide grey one */
+body .site-header .header__inner,
+body .site-header.cc-nav-scrolled .header__inner {
+    box-shadow: 0 6px 20px -8px rgba(0, 0, 0, .35);
+}

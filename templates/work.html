@@ -34,7 +34,6 @@
 
     <div class="work-container">
 
-        {% if projects %}
 
             <div class="work-filters">
 
@@ -44,7 +43,9 @@
                     All Projects
                 </button>
 
-                {% for category in projects | map(attribute='category') | unique | sort %}
+                {% set categories = concepts | map(attribute='category') | list %}
+                {% for project in projects %}{% set _ = categories.append(project.category) %}{% endfor %}
+                {% for category in categories | unique | sort %}
 
                     <button class="work-filter"
                             data-category="{{ category }}"
@@ -57,6 +58,37 @@
             </div>
 
             <div class="work-grid">
+
+                {% for concept in concepts %}
+
+                    <article class="work-card work-card--concept"
+                             data-category="{{ concept.category }}" data-motion="fade-up">
+
+                        <div class="work-image">
+
+                            <img src="{{ url_for('static', filename=concept.image) }}"
+                                 alt="{{ concept.alt }}"
+                                 width="1200"
+                                 height="1500"
+                                 loading="lazy">
+
+                            <span class="work-featured">Concept</span>
+
+                        </div>
+
+                        <div class="work-card-content">
+
+                            <span class="work-category">{{ concept.category }}</span>
+
+                            <h2>{{ concept.title }}</h2>
+
+                            <p class="work-description">{{ concept.description }}</p>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
 
                 {% for project in projects %}
 
@@ -128,24 +160,10 @@
 
             </div>
 
-        {% else %}
-
-            <div class="work-empty" data-motion="fade-up">
-
-                <span class="work-eyebrow">
-                    SOMETHING IS COMING
-                </span>
-
-                <h2>Our next chapter is taking shape.</h2>
-
-                <p>
-                    We're building new digital experiences.
-                    Check back soon to explore our latest work.
-                </p>
-
-            </div>
-
-        {% endif %}
+        <p class="work-note">
+            Projects marked "Concept" are our own ideas, made to show what we can do.
+            They are not commissioned client work.
+        </p>
 
         <div class="work-cta" data-motion="fade-up">
 
