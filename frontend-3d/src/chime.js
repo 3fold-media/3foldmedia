@@ -39,7 +39,7 @@ export function hush() { busy = false; if (humGain) { const t = ctx.currentTime;
 // the background: called every frame with how much of the sphere is on screen, 0..1
 const HUM = .2, EVERY = 7.93;                            // the film is 7.93 seconds long and starts over
 export function background(seen, dt) {
-  if (!hum) return; const want = chime.on ? Math.round(seen * 20) / 20 : 0, t = ctx.currentTime;
+  if (!hum || ctx.state !== "running") return; const want = chime.on ? Math.round(seen * 20) / 20 : 0, t = ctx.currentTime;
   if (want !== base) { base = want; if (!busy) hush(); if (music) music.gain.setTargetAtTime(base * .5, t, .3); if (!chime.on && last) last.gain.setTargetAtTime(0, t, .1); }
   if (!base || (clock += dt) < EVERY) return; clock = 0;
   const s = ctx.createBufferSource(); music = ctx.createGain(); music.gain.value = base * .5; s.buffer = tap; s.connect(music); music.connect(out); s.start(t);
@@ -60,3 +60,17 @@ export function stageSound(kind, vol = 1) {
   const s = ctx.createBufferSource(); fx = ctx.createGain(); fx.gain.value = vol; s.buffer = sheet; s.connect(fx); fx.connect(out); s.start(t, at, long + .1); (chime.stages = chime.stages || []).push(kind);
 }
 export function hushStage() { if (fx && ctx) fx.gain.setTargetAtTime(0, ctx.currentTime, .08); }
+
+// the opening: made ready before anyone touches the page, so it can start the moment the browser allows sound
+let glass = null, playing = null;
+export function prepareOpening() {
+  unlock(); if (!ctx) return; const s = document.createElement("script"); s.src = "/static/design/js/opening-sound.js?v=1"; document.head.append(s);
+  s.onload = () => decode(window.OPENING_SOUND.mp3).then(b => { glass = b; }).catch(() => {});
+}
+export const openingReady = () => !!glass;
+export function openingSound(kind, from = 0, vol = 1) {          // returns the moment on the sound's clock when "from" was 0
+  if (!chime.on || !glass || !awake()) return 0; const t = ctx.currentTime + .01, [at, long] = window.OPENING_SOUND.at[kind], s = ctx.createBufferSource(), g = ctx.createGain();
+  if (playing) playing.gain.setTargetAtTime(0, t, .05); playing = g; s.buffer = glass; s.connect(g); g.connect(out); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .06); s.start(t, at + from, long - from); (chime.opening = chime.opening || []).push(kind + "@" + from.toFixed(2)); clock = -2; return t - from;
+}
+export const soundClock = () => ctx ? ctx.currentTime : 0;
+export const quietOpening = () => { if (playing && ctx) playing.gain.setTargetAtTime(0, ctx.currentTime, .08); };

@@ -2,7 +2,7 @@
    Drag turns it, a tap makes the sphere flare, scrolling down opens the rings. */
 import * as THREE from "three";
 import { reduced } from "./cards.js";
-import { chime, unlock, strike, brush, shower, hush, background } from "./chime.js";
+import { chime, unlock, strike, brush, shower, hush, background, awake, prepareOpening, openingReady, openingSound, soundClock, quietOpening } from "./chime.js";
 
 export const NOISE = `
 float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
@@ -141,7 +141,7 @@ export function initHero() {
   if (first) {                                          // keep a Pause button; the film's sound button has nothing to control now
     const box = old.cloneNode(false), b = first.cloneNode(false); old.style.display = "none"; box.hidden = false; box.classList.add("is-3d-controls"); b.removeAttribute("id"); b.textContent = "Pause";
     b.addEventListener("click", () => { S.paused = !S.paused; b.textContent = S.paused ? "Play" : "Pause"; }); box.append(b);
-    const m = b.cloneNode(false); m.textContent = "Sound on"; m.setAttribute("aria-pressed", "true"); m.addEventListener("click", () => { chime.on = !chime.on; m.textContent = chime.on ? "Sound on" : "Sound off"; m.setAttribute("aria-pressed", String(chime.on)); if (chime.on) { unlock(); strike(.5, .6); } }); box.append(m); old.after(box);
+    const m = b.cloneNode(false); m.textContent = "Sound on"; m.setAttribute("aria-pressed", "true"); m.addEventListener("click", () => { chime.on = !chime.on; m.textContent = chime.on ? "Sound on" : "Sound off"; m.setAttribute("aria-pressed", String(chime.on)); if (!chime.on) quietOpening(); if (chime.on) { unlock(); strike(.5, .6); } }); box.append(m); old.after(box);
   }
 
   const cam = new THREE.PerspectiveCamera(26, 16 / 9, 1, 60); cam.position.set(0, .1, 13); const eye = { value: cam.position };
@@ -215,8 +215,8 @@ export function initHero() {
     frame(dt) {
       const r = hero.getBoundingClientRect(); background(S.paused || document.hidden ? 0 : Math.max(0, Math.min(1, r.bottom / (r.height * .6) - .25)), dt); if (r.bottom < 0 || r.top > innerHeight || document.hidden) return 0; S.size(); if (!S.w) return 0;
       if (S.born === 0 && waiting > 0 && (S.wait += dt) < 2.5) return 0;   // the pictures it is coloured with come first
-      const go = S.paused ? 0 : 1; if (S.born < 1 && go) { S.born = Math.min(1, S.born + dt / 2.6); if (S.born === 1) { S.time = 0; S.next = 9; S.target = 1.7; S.ring = .02; } }
-      born.value = S.born; const inn = 1 - S.born, late = 1 - ss(.55, .95, S.born); if (S.born === 1) S.time += dt * go; else S.time = -inn * 2.6; const E = k => 1 - Math.exp(-dt * k); if (go && S.born === 1) hint.step(dt); S.bk += ((S.drag ? .72 : 1) - S.bk) * E(12); if (S.cur) { S.bx += (S.cur[0] - S.bx) * E(22); S.by += (S.cur[1] - S.by) * E(22); move(badge, S.bx, S.by, S.bk); }
+      const go = S.paused ? 0 : 1; if (S.born < 1 && go) { opening(dt); if (S.born === 1) { if (!S.again) S.time = 0; S.next = S.time + 9; S.target = 1.7; S.ring = .02; S.again = false; } }
+      born.value = S.born; const inn = 1 - S.born, late = 1 - ss(.55, .95, S.born); if (S.born === 1 || S.again) S.time += dt * go; else S.time = -inn * 2.6; const E = k => 1 - Math.exp(-dt * k); if (go && S.born === 1) hint.step(dt); S.bk += ((S.drag ? .72 : 1) - S.bk) * E(12); if (S.cur) { S.bx += (S.cur[0] - S.bx) * E(22); S.by += (S.cur[1] - S.by) * E(22); move(badge, S.bx, S.by, S.bk); }
       if (!S.drag) { S.yaw += (S.vy + .32 * go) * dt; S.pitch += S.vx * dt; S.vy *= Math.exp(-dt * 1.6); S.vx *= Math.exp(-dt * 1.6); S.pitch += (0 - S.pitch) * E(1.1); }
       S.mx += (S.tx - S.mx) * E(5); S.my += (S.ty - S.my) * E(5);
       const op = Math.max(0, Math.min(1, -r.top / (hero.clientHeight * .7))); S.open += (op * op * (3 - 2 * op) - S.open) * E(7); const o = S.open;
@@ -233,7 +233,26 @@ export function initHero() {
       run(full, b1, .6, 0); run(b1, b2, 0, 1); run(b2, b3, .8, 0); run(b3, b4, 0, 1); run(b4, b3, 1.6, 0); run(b3, b4, 0, 1.6); pass(comp, null); cv.classList.add("is-on"); return 1;
     }
   };
-  window.__hero = S;
+  /* The opening and its sound. Browsers keep a page silent until the visitor taps, so: if sound is allowed it plays straight away;
+     if not, the pieces float for a moment with a "Tap for sound" note, and a tap anywhere brings them together with the sound.
+     Nobody has to tap: after three seconds, or at the first scroll, they come together by themselves. */
+  const LAST = 2.6, FLOAT = .3; let state = "", since = 0, zero = 0, breaking = false; const words = label.textContent;
+  const run3 = () => { state = "run"; label.classList.remove("is-on"); zero = openingSound("form", S.born * LAST); if (zero) S.heard = true; };
+  const opening = dt => {
+    if (breaking) { S.born = Math.max(FLOAT, S.born - dt / .55); if (S.born === FLOAT) { breaking = false; run3(); } return; }
+    if (!state) { if (awake()) { if (openingReady() || (since += dt) > .8) run3(); else return; } else { state = "in"; since = 0; } }
+    if ((state === "in" || state === "float") && awake() && openingReady()) run3();
+    if (state === "in") { S.born = Math.min(FLOAT, S.born + dt / LAST * (1.15 - S.born / FLOAT * .75)); if (S.born === FLOAT) { state = "float"; since = performance.now(); } if (S.born > .12) { label.textContent = "Tap for sound"; label.style.marginTop = -S.px[2] + "px"; label.classList.add("is-on"); } }
+    if (state === "float") { S.born = Math.min(FLOAT + .05, S.born + dt * .014); if (performance.now() - since > 2600 || scrollY > 40) run3(); }
+    if (state === "run") S.born = Math.min(1, zero && awake() ? Math.max(S.born, (soundClock() - zero) / LAST) : S.born + dt / LAST);
+    if (S.born === 1) { state = "done"; label.classList.remove("is-on"); setTimeout(() => { label.textContent = words; label.style.marginTop = ""; }, 700); }
+  };
+  const wake = () => { if (state !== "in" && state !== "float") return; unlock(); const t0 = performance.now(), look = () => { if (state !== "in" && state !== "float") return; if (awake() && openingReady() || performance.now() - t0 > 900) run3(); else setTimeout(look, 25); }; look(); };
+  addEventListener("pointerup", wake); addEventListener("keydown", wake); addEventListener("pointercancel", () => { if (state === "in" || state === "float") run3(); });
+  // whoever missed the sound: the first tap on the sphere breaks it and lets it come together again, now with sound
+  S.replay = () => { if (S.heard || S.born < 1 || !chime.on || !openingReady()) return false; const go2 = () => { S.again = true; S.heard = true; breaking = true; S.born = .999; openingSound("burst", 0, .8); hint.stop(); }; if (awake()) go2(); else setTimeout(() => awake() && go2(), 150); return true; };
+  prepareOpening();
+  window.__hero = S; S.phase = () => state;
   cv.addEventListener("webglcontextlost", () => { S.frame = () => 0; cv.remove(); hero.classList.remove("is-3d"); hero.classList.add("no-3d"); });
   const link = e => e.target.closest("a,button,input,textarea,select"), near = e => { if (!S.px) return false; const m = cv.getBoundingClientRect(); return Math.hypot(e.clientX - m.left - S.px[0], e.clientY - m.top - S.px[1]) < S.px[2] * 1.1; };
   hero.addEventListener("pointerdown", e => { if (e.button || link(e) || !near(e)) return; S.drag = { x: e.clientX, y: e.clientY, X: e.clientX, Y: e.clientY, t: e.timeStamp, id: e.pointerId }; S.vy = S.vx = 0; S.turn = 0; if (e.pointerType === "mouse") unlock(); if (e.pointerType === "mouse") { e.preventDefault(); hero.classList.add("is-drag"); } });
@@ -243,7 +262,7 @@ export function initHero() {
     hint.stop(); S.turn += Math.abs(dx) + Math.abs(dy); if (S.turn > .05) { S.turn = 0; brush(.5 + (e.clientX - cv.getBoundingClientRect().left - S.px[0]) / S.px[2] * .5, Math.hypot(dx, dy) / dt); }
     S.yaw += dx; S.gy += dx; S.pitch = Math.max(-1.1, Math.min(1.1, S.pitch + dy * .7)); S.vy += (Math.max(-9, Math.min(9, dx / dt)) - S.vy) * .4; S.vx += (dy * .7 / dt - S.vx) * .3; d.x = e.clientX; d.y = e.clientY; d.t = e.timeStamp;
   }, { passive: true });
-  const up = e => { const d = S.drag; if (!d || d.id !== e.pointerId) return; S.drag = null; hero.classList.remove("is-drag"); if (e.timeStamp - d.t > 90) S.vy = S.vx = 0; if (e.type === "pointerup" && Math.hypot(e.clientX - d.X, e.clientY - d.Y) < 7) { S.target = 1.7; S.ring = .02; S.next = S.time + 9; hint.stop(); unlock(); const p = .5 + (e.clientX - cv.getBoundingClientRect().left - S.px[0]) / S.px[2] * .5; ctxReady(() => shower(p)); } };
+  const up = e => { const d = S.drag; if (!d || d.id !== e.pointerId) return; S.drag = null; hero.classList.remove("is-drag"); if (e.timeStamp - d.t > 90) S.vy = S.vx = 0; if (e.type === "pointerup" && Math.hypot(e.clientX - d.X, e.clientY - d.Y) < 7) { unlock(); if (S.born < 1 || S.replay()) return; S.target = 1.7; S.ring = .02; S.next = S.time + 9; hint.stop(); const p = .5 + (e.clientX - cv.getBoundingClientRect().left - S.px[0]) / S.px[2] * .5; ctxReady(() => shower(p)); } };
   addEventListener("pointerup", up); addEventListener("pointercancel", up);
 }
 export const heroFrame = dt => S ? S.frame(dt) : 0;
