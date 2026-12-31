@@ -71,6 +71,20 @@ body .sd-actions {
 
 /* ---------- home ---------- */
 
+body .cc-hero__actions {
+    margin-bottom: 0;
+}
+
+body .cc-hero__bottom {
+    align-items: center;
+    padding-top: 20px;
+}
+
+body .cc-hero__signature {
+    margin: 0;
+}
+
+
 body .cc-eco-grid {
     gap: var(--sp-card);
 }

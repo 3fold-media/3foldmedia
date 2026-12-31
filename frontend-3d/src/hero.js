@@ -28,7 +28,30 @@ vec3 tint(vec3 p){float a=atan(p.y,p.x);vec3 c=vec3(.95,.25,.95);
  c=mix(c,vec3(.12,.9,.82),smoothstep(.85,.1,abs(a+.42)));
  c=mix(c,vec3(.45,.35,1.),smoothstep(.6,0.,abs(a-.75)));return c*c;}
 `;
-const glassV = `varying vec3 vN,vP;varying vec2 vU;attribute vec2 q;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vN=normalize(mat3(modelMatrix)*normal);vU=q;gl_Position=projectionMatrix*viewMatrix*w;}`;
+// opening: every piece of glass flies in, turning, and lands in its place. Colours are worked out for the final place, so nothing jumps
+const glassV = `varying vec3 vN,vP;varying vec2 vU;attribute vec2 q;attribute vec3 aC;attribute vec4 aR;uniform float born;
+vec3 spinV(vec3 v,vec3 k,float a){float c=cos(a),s=sin(a);return v*c+cross(k,v)*s+k*dot(k,v)*(1.-c);}
+void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vec3 n=mat3(modelMatrix)*normal;vU=q;
+ if(born<1.){float k=clamp((born*1.5-aR.w*.5),0.,1.),e=1.-k;e=e*e*e;vec3 c=(modelMatrix*vec4(aC,1.)).xyz,ax=normalize(aR.xyz+vec3(.001,.002,.003));
+  vec3 o=spinV((w.xyz-c)*(1.-.35*e),ax,e*7.);n=spinV(n,ax,e*7.);
+  vec3 far=normalize(vec3(c.xy,0.)+aR.xyz*1.3)*(4.5+3.5*abs(aR.y))+vec3(0.,0.,aR.z*3.);
+  c=spinV(c+far*e,vec3(0.,0.,1.),e*1.5);w=vec4(c+o,1.);}
+ vN=normalize(n);gl_Position=projectionMatrix*viewMatrix*w;}`;
+// cut a grid surface into irregular pieces: each triangle joins the nearest of a set of scattered seeds
+function shatter(g, cols, cu, cv, wrap) {
+  let sd = 11; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647, ix = g.index.array, P = g.attributes.position.array, W = cols + 1, rows = P.length / 3 / W - 1;
+  const J = []; for (let i = 0; i < cu * cv; i++) J.push([rnd() * .9 + .05, rnd() * .9 + .05]);
+  const names = Object.keys(g.attributes), out = {}, map = new Map(), ni = new Uint32Array(ix.length), sum = new Float32Array(cu * cv * 4), owner = []; for (const n of names) out[n] = [];
+  for (let t = 0; t < ix.length; t += 3) {
+    let a = 0, b = 0; for (let k = 0; k < 3; k++) { a += Math.floor(ix[t + k] / W); b += ix[t + k] % W; } a = a / 3 / rows * cu; b = b / 3 / cols * cv;
+    const fa = Math.floor(a), fb = Math.floor(b); let best = 1e9, id = 0;
+    for (let y = -1; y < 2; y++) for (let x = -1; x < 2; x++) { let ca = fa + y, cb = fb + x; const wa = wrap ? (ca + cu) % cu : Math.max(0, Math.min(cu - 1, ca)), wb = (cb + cv) % cv; if (!wrap && wa !== ca) continue; const j = J[wa * cv + wb], d = (ca + j[0] - a) ** 2 + (cb + j[1] - b) ** 2; if (d < best) { best = d; id = wa * cv + wb; } }
+    for (let k = 0; k < 3; k++) { const v = ix[t + k], key = id * 1e6 + v; let m = map.get(key); if (m === undefined) { m = owner.length; map.set(key, m); owner.push(id); for (const n of names) { const A = g.attributes[n], z = A.itemSize; for (let c = 0; c < z; c++) out[n].push(A.array[v * z + c]); } for (let c = 0; c < 3; c++) sum[id * 4 + c] += P[v * 3 + c]; sum[id * 4 + 3]++; } ni[t + k] = m; }
+  }
+  const r = new THREE.BufferGeometry(), C = new Float32Array(owner.length * 3), Q = new Float32Array(owner.length * 4), R = J.map(() => [rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1, rnd()]);
+  owner.forEach((id, i) => { for (let c = 0; c < 3; c++) C[i * 3 + c] = sum[id * 4 + c] / sum[id * 4 + 3]; for (let c = 0; c < 4; c++) Q[i * 4 + c] = R[id][c]; });
+  for (const n of names) r.setAttribute(n, new THREE.Float32BufferAttribute(out[n], g.attributes[n].itemSize)); r.setAttribute("aC", new THREE.BufferAttribute(C, 3)); r.setAttribute("aR", new THREE.BufferAttribute(Q, 4)); r.setIndex(new THREE.BufferAttribute(ni, 1)); g.dispose(); return r;
+}
 const glassF = `precision highp float;varying vec3 vN,vP;varying vec2 vU;uniform float side,back,flare,time;uniform vec3 eye;uniform sampler2D film;vec3 shot(vec2 p){return pow(texture2D(film,vec2(.4964+p.x*.16345,.511+p.y*.1628)).rgb,vec3(2.2));}${NOISE}${TINT}
 void main(){ if((vP.z)*side<0.)discard; vec3 v=normalize(vP-eye),n=normalize(vN);if(dot(n,v)>0.)n=-n;
  float f=1.-abs(dot(n,v)),F=.05+.95*pow(f,4.);
@@ -99,12 +122,12 @@ function ribbon(curve, half, thick, twist, N = 900, M = 32) {
 let S = null;
 const ctxReady = f => setTimeout(f, 30);
 export function initHero() {
-  const hero = document.querySelector(".cc-hero"), media = hero && hero.querySelector(".cc-hero__media"); if (!media || S || reduced.matches) return;
+  const hero = document.querySelector(".cc-hero"), media = hero && hero.querySelector(".cc-hero__media"); if (!media || S) return; if (reduced.matches) return hero.classList.add("no-3d");
   const cv = document.createElement("canvas"); cv.className = "cc-hero__3d";
-  let R; try { R = new THREE.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: "high-performance" }); } catch (e) { return; }
+  let R; try { R = new THREE.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: "high-performance" }); } catch (e) { hero.classList.add("no-3d"); return; }
   R.autoClear = false; R.outputColorSpace = THREE.LinearSRGBColorSpace;
   const st = document.createElement("style");
-  st.textContent = `.cc-hero__3d{position:absolute;inset:0;z-index:-3;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .9s}.cc-hero.is-3d{background:#000!important}.cc-hero.is-3d .cc-hero__media{opacity:0;transition:opacity .9s}.cc-hero.is-3d .cc-hero__bottom{border-top-color:transparent}.cc-hero.is-3d .cc-hero__overlay{background:linear-gradient(90deg,rgba(0,0,0,.75),rgba(0,0,0,.35) 40%,transparent 60%)}@media(min-width:1025px),(max-width:640px){.cc-hero.is-3d .cc-hero__overlay{background:none}}@media(max-width:640px){.cc-hero__3d{height:556px;bottom:auto}}.cc-hero__3d.is-on{opacity:1}.cc-hero.is-3d{touch-action:pan-y}.cc-hero.is-3d .cc-hero__video{display:none}.cc-hero.is-near{cursor:none}.cc-hero.is-3d .cc-hero__inner{pointer-events:none}.cc-hero.is-3d .cc-hero__inner :is(a,button,h1,p,.cc-hero__stats){pointer-events:auto}
+  st.textContent = `.cc-hero__3d{position:absolute;inset:0;z-index:-3;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .25s}.cc-hero.is-3d{background:#000!important}.cc-hero.is-3d .cc-hero__media{display:none}.cc-hero.is-3d .cc-hero__bottom{border-top-color:transparent}.cc-hero.is-3d .cc-hero__overlay{background:linear-gradient(90deg,rgba(0,0,0,.75),rgba(0,0,0,.35) 40%,transparent 60%)}@media(min-width:1025px),(max-width:640px){.cc-hero.is-3d .cc-hero__overlay{background:none}}@media(max-width:640px){.cc-hero__3d{height:556px;bottom:auto}}.cc-hero__3d.is-on{opacity:1}.cc-hero.is-3d{touch-action:pan-y}.cc-hero.is-3d .cc-hero__video{display:none}.cc-hero.is-near{cursor:none}.cc-hero.is-3d .cc-hero__inner{pointer-events:none}.cc-hero.is-3d .cc-hero__inner :is(a,button,h1,p,.cc-hero__stats){pointer-events:auto}
     .cc-hero__tip,.cc-hero__badge,.cc-hero__label{position:absolute;left:0;top:0;pointer-events:none;opacity:0;z-index:2}
     .cc-hero__tip{width:46px;height:46px;margin:-23px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95) 0 22%,rgba(214,196,255,.55) 42%,rgba(150,110,255,.12) 68%,transparent 72%);box-shadow:0 0 26px 6px rgba(190,160,255,.55)}
     .cc-hero__label{transform:translate(-50%,-50%);white-space:nowrap;padding:7px 15px;border-radius:99px;background:rgba(20,18,34,.62);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f5f3ef;font:500 13px/1.3 Inter,sans-serif;transition:opacity .7s}.cc-hero__label.is-on{opacity:1}
@@ -121,24 +144,24 @@ export function initHero() {
   }
 
   const cam = new THREE.PerspectiveCamera(26, 16 / 9, 1, 60); cam.position.set(0, .1, 13); const eye = { value: cam.position };
-  const tex = (u, p) => { const t = new THREE.TextureLoader().load((window.HERO_TEX || {})[p] || u); t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; return { value: t }; };
+  let waiting = 2; const tex = (u, p) => { const t = new THREE.TextureLoader().load((window.HERO_TEX || {})[p] || u, () => waiting--, undefined, () => waiting--); t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; return { value: t }; };
   const film = tex("/static/Assets/Images/Chromatic/chromatic-knot.webp?v=1", "film"), orb = tex("/static/Assets/Images/Chromatic/chromatic-orb.webp?v=2", "orb");
-  const U = { flare: { value: 0 }, time: { value: 0 }, eye }, scene = new THREE.Scene(), pivot = new THREE.Group(), A = new THREE.Group(), B = new THREE.Group(), C = new THREE.Group(), D = new THREE.Group(); scene.add(pivot); pivot.add(A, B, C, D);
+  const born = { value: 0 }, U = { born, flare: { value: 0 }, time: { value: 0 }, eye }, scene = new THREE.Scene(), pivot = new THREE.Group(), A = new THREE.Group(), B = new THREE.Group(), C = new THREE.Group(), D = new THREE.Group(); scene.add(pivot); pivot.add(A, B, C, D);
   const blend = { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor };
   const loop = a => { const c = new THREE.CatmullRomCurve3(a.map(p => new THREE.Vector3(...p)), true, "centripetal"); c.arcLengthDivisions = 900; return t => c.getPointAt((t / (Math.PI * 2) % 1 + 1) % 1); };
   const gA = ribbon(loop([[.1, 2.42, 0], [.85, 1.75, .15], [1.7, .4, .3], [2.4, -.85, .35], [2.5, -1.75, .35], [1.75, -2.02, .5], [.6, -1.5, .6], [-.5, -1.12, .25], [-1.2, -.35, -.4], [-1.12, .75, -.55], [-.72, 1.85, -.3]]), .4, .085, t => 1 + .42 * Math.sin(2 * t + 2.4));
   const gD = ribbon(loop([[-.25, 1.22, .75], [-1.35, .72, .65], [-2.35, -.05, .45], [-2.82, -.95, .15], [-2.25, -1.62, -.05], [-.9, -1.75, -.2], [.5, -1.72, -.4], [1.5, -1.3, -.7], [1.6, -.2, -1.05], [1.15, .8, -.85], [.5, 1.32, -.1]]), .37, .08, t => .85 + .5 * Math.sin(2 * t + .6));
   const gB = ribbon(t => { const r = 2.3 + .14 * Math.cos(3 * t + .4); return new THREE.Vector3(r * Math.cos(t), r * Math.sin(t), .2 * Math.sin(3 * t)); }, .2, .05, t => .35 + .5 * Math.sin(2 * t), 640, 24);
   B.rotation.order = 'ZXY';
-  for (const [g, G] of [[gA, A], [gD, D], [gB, B]]) for (const side of [-1, 1]) for (const back of [1, 0]) {
+  for (const [g, G] of [[shatter(gA, 32, 22, 3, true), A], [shatter(gD, 32, 20, 3, true), D], [shatter(gB, 24, 18, 2, true), B]]) for (const side of [-1, 1]) for (const back of [1, 0]) {
     const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: glassV, fragmentShader: glassF, side: back ? THREE.BackSide : THREE.FrontSide, depthWrite: !back, uniforms: { ...U, film, side: { value: side }, back: { value: back } }, ...blend }));
     m.renderOrder = (side < 0 ? 0 : 10) + (back ? 0 : 1); m.frustumCulled = false; G.add(m);
   }
-  const spin = { value: new THREE.Matrix3() }, ball = new THREE.Mesh(new THREE.SphereGeometry(.98, 128, 96), new THREE.ShaderMaterial({ vertexShader: glassV, fragmentShader: ballF, uniforms: { ...U, spin, film: orb }, ...blend })); ball.renderOrder = 5; scene.add(ball);
+  const spin = { value: new THREE.Matrix3() }, ball = new THREE.Mesh(shatter(new THREE.SphereGeometry(.98, 128, 96), 128, 6, 9, false), new THREE.ShaderMaterial({ vertexShader: glassV, fragmentShader: ballF, uniforms: { ...U, spin, film: orb }, ...blend })); ball.renderOrder = 5; scene.add(ball);
   const gemG = new THREE.ExtrudeGeometry(MARK3F.map(a => new THREE.Shape(a.map(([x, y]) => new THREE.Vector2((x - 790) / 900, (434 - y) / 900)))), { depth: .1, bevelEnabled: true, bevelThickness: .045, bevelSize: .026, bevelOffset: -.026, bevelSegments: 1, steps: 1 }); gemG.translate(0, 0, -.05); gemG.computeVertexNormals();
   const gem = new THREE.Group(); scene.add(gem);
   for (const back of [1, 0]) { const m = new THREE.Mesh(gemG, new THREE.ShaderMaterial({ vertexShader: gemV, fragmentShader: gemF, side: back ? THREE.BackSide : THREE.FrontSide, depthWrite: !back, uniforms: { ...U, back: { value: back } }, ...blend })); m.renderOrder = 7 - back; m.frustumCulled = false; if (back) m.onBeforeRender = () => R.clearDepth(); gem.add(m); }
-  const rockG = new THREE.OctahedronGeometry(1, 0), rockM = new THREE.ShaderMaterial({ vertexShader: glassV, fragmentShader: rockF, uniforms: U, side: 2, ...blend }), rocks = [];
+  const rockG = new THREE.OctahedronGeometry(1, 0), rockM = new THREE.ShaderMaterial({ vertexShader: glassV, fragmentShader: rockF, uniforms: { ...U, born: { value: 1 } }, side: 2, ...blend }), rocks = [];
   let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   for (const [x, y, z, s] of [[2.75, 1.65, .8, .4], [-2.45, 1.4, .4, .3], [-3, .35, -.3, .2], [3.55, -1.35, .2, .19], [.55, -2.45, 1.2, .34], [-1.6, -2.2, -2, .2], [1.8, 2.3, -2.2, .22], [-1.2, 2.2, -2.4, .2], [2.6, -.2, -2.8, .24], [-2.6, -.9, 2.2, .18]]) {
     const m = new THREE.Mesh(rockG, rockM); m.scale.set(s * .42, s, s * .36); m.rotation.set(rnd() * 6, rnd() * 6, -.7 + rnd()); m.renderOrder = z < 0 ? 2 : 12; m.userData = { h: new THREE.Vector3(x, y, z), w: .2 + rnd() * .5, o: rnd() * 6 }; rocks.push(m); C.add(m);
@@ -169,7 +192,7 @@ export function initHero() {
   const tip = add("cc-hero__tip", ""), label = add("cc-hero__label", "Drag to turn · Tap to light up"), badge = add("cc-hero__badge", "Drag");
   const move = (e, x, y, k) => { e.style.transform = `translate3d(${x}px,${y}px,0) scale(${k})`; }, ss = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
   // the hint: a fingertip swipes the shape round, taps it, and leaves; shown once; everything about it is gone 5 seconds after it appears, or at the first touch
-  const hint = { shows: [.9], from: 0, t: -1, prev: 0, tapped: false, done: false, stop() { if (hint.done) return; hint.done = true; hint.t = -1; tip.style.transition = "opacity .25s"; tip.style.opacity = 0; label.classList.remove("is-on"); },
+  const hint = { shows: [.7], from: 0, t: -1, prev: 0, tapped: false, done: false, stop() { if (hint.done) return; hint.done = true; hint.t = -1; tip.style.transition = "opacity .25s"; tip.style.opacity = 0; label.classList.remove("is-on"); },
     step(dt) {
       if (hint.done || !S.px) return; if (hint.from && S.time - hint.from > 5) return hint.stop(); const [cx, cy, R0] = S.px;
       if (hint.t < 0) { if (hint.shows.length && S.time > hint.shows[0] && S.open < .1) { hint.shows.shift(); hint.from = S.time; hint.t = 0; hint.prev = 0; hint.tapped = false; label.classList.add("is-on"); } else return; }
@@ -178,7 +201,7 @@ export function initHero() {
       if (t > 2.78 && !hint.tapped) { hint.tapped = true; S.target = 1.5; S.ring = .02; S.next = S.time + 9; } if (t > 3.8) { hint.t = -1; }
     } };
   addEventListener("pointerup", unlock, { passive: true }); addEventListener("keydown", unlock, { once: true });
-  S = { hero, media, cv, hint, chime, bx: 0, by: 0, bk: 1, R, w: 0, h: 0, q: 2, yaw: 0, pitch: 0, vy: 0, vx: 0, mx: 0, my: 0, tx: 0, ty: 0, open: 0, flare: 0, target: 0, ring: 0, next: 1.4, time: 0, gy: 0, drag: null, on: true, paused: false, ctr: comp.uniforms.ctr.value,
+  S = { hero, media, cv, hint, chime, bx: 0, by: 0, bk: 1, R, w: 0, h: 0, q: 2, yaw: 0, pitch: 0, vy: 0, vx: 0, mx: 0, my: 0, tx: 0, ty: 0, open: 0, flare: 0, target: 0, ring: 0, next: 9, time: 0, born: 0, wait: 0, gy: 0, drag: null, on: true, paused: false, ctr: comp.uniforms.ctr.value,
     size() {
       const w = cv.clientWidth, h = cv.clientHeight, d = Math.min(devicePixelRatio || 1, S.q, Math.sqrt(3.7e6 / Math.max(1, cv.clientWidth * cv.clientHeight))), vw = innerWidth; if (!w || !h || (S.w === w * d && S.h === h * d && S.at === S.q)) return; S.w = w * d; S.h = h * d; S.at = S.q;
       const W = Math.round(w * d), H = Math.round(h * d); R.setPixelRatio(1); R.setSize(W, H, false); const ss = S.q >= 2 ? Math.min(2, Math.max(1, Math.sqrt(6.2e6 / (W * H)))) : S.q > 1.4 ? Math.min(1.35, Math.max(1, Math.sqrt(4e6 / (W * H)))) : 1; full.setSize(Math.round(W * ss), Math.round(H * ss)); comp.uniforms.px.value.set(1 / W, 1 / H); const a = Math.ceil(W / 4), b = Math.ceil(H / 4); b1.setSize(a, b); b2.setSize(a, b); b3.setSize(a >> 2, b >> 2); b4.setSize(a >> 2, b >> 2);
@@ -189,25 +212,27 @@ export function initHero() {
     },
     frame(dt) {
       const r = hero.getBoundingClientRect(); background(S.paused || document.hidden ? 0 : Math.max(0, Math.min(1, r.bottom / (r.height * .6) - .25)), dt); if (r.bottom < 0 || r.top > innerHeight || document.hidden) return 0; S.size(); if (!S.w) return 0;
-      const go = S.paused ? 0 : 1; S.time += dt * go; const E = k => 1 - Math.exp(-dt * k); if (go) hint.step(dt); S.bk += ((S.drag ? .72 : 1) - S.bk) * E(12); if (S.cur) { S.bx += (S.cur[0] - S.bx) * E(22); S.by += (S.cur[1] - S.by) * E(22); move(badge, S.bx, S.by, S.bk); }
+      if (S.born === 0 && waiting > 0 && (S.wait += dt) < 2.5) return 0;   // the pictures it is coloured with come first
+      const go = S.paused ? 0 : 1; if (S.born < 1 && go) { S.born = Math.min(1, S.born + dt / 2.6); if (S.born === 1) { S.time = 0; S.next = 9; S.target = 1.7; S.ring = .02; } }
+      born.value = S.born; const inn = 1 - S.born, late = 1 - ss(.55, .95, S.born); if (S.born === 1) S.time += dt * go; else S.time = -inn * 2.6; const E = k => 1 - Math.exp(-dt * k); if (go && S.born === 1) hint.step(dt); S.bk += ((S.drag ? .72 : 1) - S.bk) * E(12); if (S.cur) { S.bx += (S.cur[0] - S.bx) * E(22); S.by += (S.cur[1] - S.by) * E(22); move(badge, S.bx, S.by, S.bk); }
       if (!S.drag) { S.yaw += (S.vy + .32 * go) * dt; S.pitch += S.vx * dt; S.vy *= Math.exp(-dt * 1.6); S.vx *= Math.exp(-dt * 1.6); S.pitch += (0 - S.pitch) * E(1.1); }
       S.mx += (S.tx - S.mx) * E(5); S.my += (S.ty - S.my) * E(5);
       const op = Math.max(0, Math.min(1, -r.top / (hero.clientHeight * .7))); S.open += (op * op * (3 - 2 * op) - S.open) * E(7); const o = S.open;
-      if (go && S.time > S.next) { S.next = S.time + 9; S.target = Math.max(S.target, .6); }
+      if (go && S.born === 1 && S.time > S.next) { S.next = S.time + 9; S.target = Math.max(S.target, .6); }
       S.target *= Math.exp(-dt * 1.5); S.flare += (S.target - S.flare) * E(9); U.flare.value = S.flare; U.time.value = S.time; if (S.ring > 0) S.ring = S.ring > 1 ? 0 : S.ring + dt * .85; comp.uniforms.ring.value = S.ring;
-      pivot.rotation.set(S.pitch + S.my * .3 + Math.sin(S.time * .5) * .04, S.yaw + S.mx * .45, 0); pivot.position.y = .07 + Math.sin(S.time * .8) * .05; pivot.scale.setScalar(.95 - o * .2); ball.position.y = pivot.position.y;
+      pivot.rotation.set(S.pitch + S.my * .3 + Math.sin(S.time * .5) * .04, S.yaw + S.mx * .45 - inn * inn * 1.4, 0); pivot.position.y = .07 + Math.sin(S.time * .8) * .05; pivot.scale.setScalar(.95 - o * .2); ball.position.y = pivot.position.y;
       A.rotation.set(o * .9, 0, -o * .5); A.scale.setScalar(1 + o * .42); D.rotation.set(-o * .7, o * .8, o * .6); D.scale.setScalar(1 + o * .3); B.rotation.set(-1.17 - o * .7, o * .6, .42 + Math.sin(S.time * .35) * .06 - o * 1.3); B.scale.setScalar(1 + o * .12); C.scale.setScalar(1 + o * .5);
       if (!S.drag) { S.gy += S.vy * dt; const to = Math.round(S.gy / (Math.PI * 2)) * Math.PI * 2; if (Math.abs(S.vy) < 1.5) S.gy += (to - S.gy) * E(1.6); }   // always comes back to face you, so it reads 3F
-      gem.position.copy(ball.position); gem.rotation.set(S.pitch * .8 + S.my * .2 + Math.sin(S.time * .7) * .1, S.gy + Math.sin(S.time * .55) * .5 + S.mx * .3, 0); gem.scale.setScalar(1.6 * (1 + S.flare * .05 + o * .12));
+      gem.position.copy(ball.position); gem.rotation.set(S.pitch * .8 + S.my * .2 + Math.sin(S.time * .7) * .1, S.gy + Math.sin(S.time * .55) * .5 + S.mx * .3, 0); gem.scale.setScalar(Math.max(.001, 1.6 * (1 - late) * (1 + S.flare * .05 + o * .12))); gem.visible = late < .999; gem.rotation.y += late * 5;
       ball.scale.setScalar(1 + S.flare * .035 + o * .12); spin.value.setFromMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-S.pitch * .6, -S.yaw * .6, 0)));
-      for (const m of rocks) { const u = m.userData; m.rotation.y += dt * u.w * go; m.rotation.x += dt * u.w * .4 * go; m.position.copy(u.h); m.position.y += Math.sin(S.time * u.w + u.o) * .12; }
+      for (const m of rocks) { const u = m.userData; m.rotation.y += dt * u.w * go; m.rotation.x += dt * u.w * .4 * go; m.position.copy(u.h); m.position.y += Math.sin(S.time * u.w + u.o) * .12; m.position.multiplyScalar(1 + inn * inn * inn * 3); }
       R.setRenderTarget(full); R.setClearColor(0, 1); R.clear(); R.render(scene, cam);
       const B1 = blur.uniforms, run = (src, dst, x, y) => { B1.t.value = src.texture; B1.d.value.set(x / dst.width, y / dst.height); pass(blur, dst); };
       run(full, b1, .6, 0); run(b1, b2, 0, 1); run(b2, b3, .8, 0); run(b3, b4, 0, 1); run(b4, b3, 1.6, 0); run(b3, b4, 0, 1.6); pass(comp, null); cv.classList.add("is-on"); return 1;
     }
   };
   window.__hero = S;
-  cv.addEventListener("webglcontextlost", () => { S.frame = () => 0; cv.remove(); });
+  cv.addEventListener("webglcontextlost", () => { S.frame = () => 0; cv.remove(); hero.classList.remove("is-3d"); hero.classList.add("no-3d"); });
   const link = e => e.target.closest("a,button,input,textarea,select"), near = e => { if (!S.px) return false; const m = cv.getBoundingClientRect(); return Math.hypot(e.clientX - m.left - S.px[0], e.clientY - m.top - S.px[1]) < S.px[2] * 1.1; };
   hero.addEventListener("pointerdown", e => { if (e.button || link(e) || !near(e)) return; S.drag = { x: e.clientX, y: e.clientY, X: e.clientX, Y: e.clientY, t: e.timeStamp, id: e.pointerId }; S.vy = S.vx = 0; S.turn = 0; if (e.pointerType === "mouse") unlock(); if (e.pointerType === "mouse") { e.preventDefault(); hero.classList.add("is-drag"); } });
   addEventListener("pointermove", e => {

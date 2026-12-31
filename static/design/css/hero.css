@@ -512,3 +512,47 @@
         );
     }
 }
+
+/* OPENING
+   The page opens on black and the live 3D sphere builds itself.
+   The still picture is only for devices that cannot show it. */
+
+.cc-hero {
+    background: #000;
+}
+
+.cc-hero__poster {
+    opacity: 0;
+    animation: hero-still 1s 7s forwards;
+}
+
+.cc-hero.no-3d .cc-hero__poster {
+    animation-delay: 0s;
+}
+
+@keyframes hero-still {
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cc-hero__poster {
+        opacity: 1;
+        animation: none;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .cc-hero:not(.no-3d) .cc-hero__bottom {
+        border-top-color: transparent;
+    }
+
+    .cc-hero:not(.no-3d) .cc-hero__overlay {
+        background: none;
+    }
+}
+
+@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+    .cc-hero:not(.no-3d) .cc-hero__inner {
+        padding-top: 420px;
+    }
+}

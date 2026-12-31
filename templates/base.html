@@ -85,6 +85,12 @@
 
 
 
+  {% if request.endpoint == 'home' %}
+  <!-- The two pictures the live 3D sphere is coloured with: fetch them first -->
+  <link rel="preload" as="image" crossorigin="anonymous" href="/static/Assets/Images/Chromatic/chromatic-knot.webp?v=1">
+  <link rel="preload" as="image" crossorigin="anonymous" href="/static/Assets/Images/Chromatic/chromatic-orb.webp?v=2">
+  {% endif %}
+
   <!-- Chromatic Cinema Hero -->
   {% if request.endpoint == 'home' %}
   <link rel="stylesheet"

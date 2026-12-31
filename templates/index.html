@@ -17,7 +17,6 @@
             class="cc-hero__poster"
             src="{{ url_for('static', filename='Assets/Images/Chromatic/chromatic-hero.webp') }}"
             alt=""
-            fetchpriority="high"
         >
 
         <video
@@ -27,7 +26,6 @@
             loop
             playsinline
             preload="none"
-            poster="{{ url_for('static', filename='Assets/Images/Chromatic/chromatic-hero.webp') }}"
             data-src="{{ url_for('static', filename='Assets/Videos/Chromatic/chromatic-hero.mp4') }}"
             disablepictureinpicture
         ></video>
@@ -78,32 +76,14 @@
 
             </div>
 
-            <div class="cc-hero__location cc-label">
-                Ajman, UAE / Est. 2026
-            </div>
 
         </div>
 
         <div class="cc-hero__bottom">
 
-            <div class="cc-hero__stats">
-
-                <div class="cc-hero__stat">
-                    <strong>09</strong>
-                    <span>Service divisions</span>
-                </div>
-
-                <div class="cc-hero__stat">
-                    <strong>03</strong>
-                    <span>Founders</span>
-                </div>
-
-                <div class="cc-hero__stat">
-                    <strong>01</strong>
-                    <span>Unified vision</span>
-                </div>
-
-            </div>
+            <p class="cc-hero__signature cc-label">
+                The Chromatic Paradox / 001
+            </p>
 
             <div class="cc-hero__controls" hidden>
 
@@ -124,9 +104,6 @@
 
         </div>
 
-        <p class="cc-hero__signature cc-label">
-            The Chromatic Paradox / 001
-        </p>
 
     </div>
 

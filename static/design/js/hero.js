@@ -34,8 +34,8 @@
 
         async function playVideo() {
 
-            /* the live 3D sphere has replaced the film */
-            if (!video.dataset.src && !video.getAttribute("src")) return;
+            /* the film is only for devices that cannot show the live 3D sphere */
+            if (!hero.classList.contains("no-3d")) return;
 
             if (!video.getAttribute("src")) {
                 video.src = video.dataset.src;
@@ -123,6 +123,8 @@
         } else {
             updatePlayback();
         }
+
+        window.addEventListener("load", updatePlayback);
 
         // Cinematic entrance
 
