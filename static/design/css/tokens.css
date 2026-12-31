@@ -49,13 +49,12 @@
 
     /* Gradients */
 
+    /* The blues of the logo (F and MEDIA) */
     --cc-gradient-spectrum: linear-gradient(
         110deg,
-        #854DFF,
-        #2563EB,
-        #5EEAD4,
-        #FFB547,
-        #FF5470
+        #0061FD,
+        #2A90FF,
+        #0061FD
     );
 
     --cc-gradient-primary: linear-gradient(
