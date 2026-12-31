@@ -35,8 +35,8 @@
   <meta name="twitter:image" content="{{ seo.image }}" />
 
   <!-- Favicon -->
-  <link rel="icon" type="image/jpeg"
-        href="{{ url_for('static', filename='Assets/Logo.jpeg') }}" />
+  <link rel="icon" type="image/png"
+        href="{{ url_for('static', filename='Assets/Images/favicon.png') }}" />
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -128,17 +128,12 @@
          href="{{ url_for('home') }}"
          aria-label="3FoldMedia — home">
 
-        <img
-          class="logo__img"
-          src="{{ url_for('static', filename='Assets/Logo.jpeg') }}"
-          alt="3FoldMedia logo"
-          width="36"
-          height="36"
-          loading="eager"
-          decoding="async"
-        />
-
-        <span class="logo__text">3Fold<span>Media</span></span>
+        <img class="logo__mark"
+             src="{{ url_for('static', filename='Assets/Images/logo-mark.webp') }}"
+             alt="" width="267" height="132" loading="eager" decoding="async">
+        <img class="logo__word"
+             src="{{ url_for('static', filename='Assets/Images/logo-word.webp') }}"
+             alt="3FoldMedia" width="694" height="48" loading="eager" decoding="async">
 
       </a>
 
@@ -211,17 +206,12 @@
            href="{{ url_for('home') }}"
            aria-label="3FoldMedia — home">
 
-          <img
-            class="logo__img"
-            src="{{ url_for('static', filename='Assets/Logo.jpeg') }}"
-            alt="3FoldMedia logo"
-            width="36"
-            height="36"
-            loading="lazy"
-            decoding="async"
-          />
-
-          <span class="logo__text">3Fold<span>Media</span></span>
+          <img class="logo__mark"
+               src="{{ url_for('static', filename='Assets/Images/logo-mark.webp') }}"
+               alt="" width="267" height="132" loading="lazy" decoding="async">
+          <img class="logo__word"
+               src="{{ url_for('static', filename='Assets/Images/logo-word.webp') }}"
+               alt="3FoldMedia" width="694" height="48" loading="lazy" decoding="async">
 
         </a>
 

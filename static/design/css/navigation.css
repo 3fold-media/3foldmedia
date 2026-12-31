@@ -414,3 +414,35 @@
         height: 40px;
     }
 }
+
+/* LOGO: the real 3F mark and lettering, with no box behind it */
+.site-header .logo,
+.site-footer .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.logo__mark,
+.logo__word {
+    display: block;
+    width: auto;
+    max-width: none;
+}
+
+.logo__mark { height: 34px; transition: transform .25s ease; }
+.logo__word { height: 13px; }
+
+.logo:hover .logo__mark { transform: scale(1.06); }
+
+@media (max-width: 640px) {
+    .site-header .logo { gap: 11px; }
+    .logo__mark { height: 31px; }
+    .logo__word { height: 11.5px; }
+}
+
+@media (max-width: 370px) {
+    .site-header .logo { gap: 9px; }
+    .site-header .logo__mark { height: 26px; }
+    .site-header .logo__word { height: 9.5px; }
+}
