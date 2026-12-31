@@ -1,0 +1,102 @@
+/* HOME: "What drives us". Four lines, each acted out by a live 3D scene (frontend-3d/src/drives.js).
+   Without 3D or with reduced motion only the words show, already crossed out. */
+
+.dv {
+    background: #111118;
+    color: #f5f3ef;
+    padding-block: var(--sp-section) 0;
+    overflow: clip;
+}
+
+.dv-head {
+    margin-bottom: calc(var(--sp-block) * .6);
+}
+
+.dv-head h2 {
+    margin: 0;
+    color: #f5f3ef;
+}
+
+.dv-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--sp-block);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.dv-one {
+    min-width: 0;
+}
+
+.dv-one canvas {
+    display: block;
+    width: 100%;
+    height: min(74vw, 42svh, 340px);
+    touch-action: pan-y;
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.dv-one[data-drive="fog"] canvas {
+    border-radius: 22px;
+}
+
+.dv-words {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 12px;
+    margin: 14px 0 0;
+    font-family: var(--cc-font-display);
+    font-size: clamp(1.75rem, 7.6vw, 2.4rem);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -.045em;
+    color: #f5f3ef;
+}
+
+.dv-lose {
+    position: relative;
+    font-size: .68em;
+    letter-spacing: -.03em;
+    color: #9292a2;
+    white-space: nowrap;
+}
+
+.dv-lose::after {
+    content: "";
+    position: absolute;
+    left: -2%;
+    top: 56%;
+    width: 104%;
+    height: 3px;
+    border-radius: 3px;
+    background: #2a90ff;
+    transform: rotate(-1.5deg) scaleX(var(--x, 1));
+    transform-origin: 0 50%;
+}
+
+.dv-tip {
+    margin: 6px 0 0;
+    font-size: .875rem;
+    color: #8fc1ff;
+}
+
+@media (min-width: 700px) {
+    .dv-list {
+        grid-template-columns: 1fr 1fr;
+        gap: var(--sp-block) clamp(24px, 4vw, 64px);
+    }
+
+    .dv-one canvas {
+        height: clamp(260px, 27vw, 390px);
+    }
+
+    .dv-words {
+        font-size: clamp(1.6rem, 3vw, 2.7rem);
+    }
+}

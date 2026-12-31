@@ -246,16 +246,6 @@
     margin: 0 0 20px;
 }
 
-.cc-eco-card__link {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    margin-top: auto;
-    color: var(--eco-accent);
-    font-size: .8rem;
-    font-weight: 600;
-}
-
 /* FEATURED CARDS */
 
 .cc-eco-branding-design .cc-eco-card__visual,
@@ -296,10 +286,6 @@
 
 .cc-eco-ai-automation h3 {
     font-size: clamp(2rem, 4vw, 4rem);
-}
-
-.cc-eco-ai-automation .cc-eco-card__link {
-    margin-top: 12px;
 }
 
 .cc-eco-ai-automation .cc-eco-card__visual::after {
@@ -363,12 +349,6 @@
     flex-wrap: wrap;
     gap: 24px;
     padding-top: 40px;
-}
-
-.cc-eco-footer p {
-    color: #62626c;
-    font-size: .9rem;
-    margin: 0;
 }
 
 .cc-eco-cta {

@@ -56,8 +56,7 @@
             </h1>
 
             <p class="cc-hero__description">
-                Strategy, creativity and technology.
-                Folded into extraordinary digital experiences
+                Strategy, creativity and technology
                 for ambitious brands.
             </p>
 
@@ -135,9 +134,8 @@
 
             <div class="cc-eco-intro">
                 <p>
-                    Social media, websites, branding, ads, SEO and
-                    AI automation for businesses in Dubai and across
-                    the UAE. One strategy, one team.
+                    Websites, branding, social media, ads, SEO and AI
+                    for businesses in Dubai and across the UAE.
                 </p>
 
                 <a href="{{ url_for('services') }}"
@@ -259,10 +257,7 @@
 
                         <p>{{ description }}</p>
 
-                        <span class="cc-eco-card__link">
-                            Explore division
-                            <span aria-hidden="true">&#8594;</span>
-                        </span>
+                        
 
                     </div>
 
@@ -276,10 +271,7 @@
 
         <footer class="cc-eco-footer">
 
-            <p>
-                Nine specialist divisions.
-                One connected growth system.
-            </p>
+            
 
             <a href="{{ url_for('contact') }}"
                class="cc-eco-cta">
@@ -374,31 +366,35 @@
       <a class="btn btn--ghost" href="{{ url_for('about') }}">More about 3FoldMedia</a>
     </div>
 
-    <ul class="about__values">
-      <li class="value-card reveal">
-        <span class="value-card__num" aria-hidden="true">01</span>
-        <h3>Clarity over jargon</h3>
-        <p>Plain-English proposals, fixed scopes and no hidden extras.</p>
-      </li>
-      <li class="value-card reveal">
-        <span class="value-card__num" aria-hidden="true">02</span>
-        <h3>Systems over one-offs</h3>
-        <p>We build things you can maintain and extend, not fragile campaigns.</p>
-      </li>
-      <li class="value-card reveal">
-        <span class="value-card__num" aria-hidden="true">03</span>
-        <h3>Partnership over handoffs</h3>
-        <p>You talk to the people doing the work, from kickoff to delivery.</p>
-      </li>
-      <li class="value-card reveal">
-        <span class="value-card__num" aria-hidden="true">04</span>
-        <h3>Measurement over guesswork</h3>
-        <p>Every project starts with what we'll measure and ends with what we learned.</p>
-      </li>
-    </ul>
   </div>
 </section>
 </div>
+
+<!-- ============================================================
+     WHAT DRIVES US (3D scenes: frontend-3d/src/drives.js)
+     ============================================================ -->
+<section class="dv" id="principles" aria-labelledby="drivesTitle">
+    <div class="cc-container">
+
+        <header class="dv-head" data-motion="fade-up">
+            <h2 class="cc-heading" id="drivesTitle">What drives us.</h2>
+        </header>
+
+        <ul class="dv-list">
+            {% for kind, win, lose, tip in [
+                ("fog", "Clarity", "over jargon.", "Wipe the glass."),
+                ("blocks", "Systems", "over one-offs.", "Tap the blocks."),
+                ("ribbons", "Partnership", "over handoffs.", "Move the light."),
+                ("dart", "Measurement", "over guesswork.", "Tap to throw.")
+            ] %}
+            <li class="dv-one" data-drive="{{ kind }}" data-tip="{{ tip }}">
+                <h3 class="dv-words">{{ win }} <span class="dv-lose">{{ lose }}</span></h3>
+            </li>
+            {% endfor %}
+        </ul>
+
+    </div>
+</section>
 
 <!-- ============================================================
      PROCESS
@@ -424,33 +420,30 @@
                 to <em>execution.</em>
             </h2>
 
-            <p>
-                Five clear stages.
-                Review points at every step.
-            </p>
+            
 
         </header>
 
         {% set stages = [
             (
                 "Discover",
-                "Understand your goals, audience, competitors and constraints."
+                "Your goals, your customers, your competitors."
             ),
             (
                 "Strategy",
-                "Define deliverables, timeline, channels and metrics."
+                "A clear plan with dates and numbers."
             ),
             (
                 "Design",
-                "Review wireframes and visuals together before building."
+                "You see it before we build it."
             ),
             (
                 "Build",
-                "Develop content, technology and campaigns in reviewable milestones."
+                "Made in steps you can check."
             ),
             (
                 "Launch & Optimize",
-                "Ship, monitor performance and improve based on data."
+                "Go live, measure, get better."
             )
         ] %}
 
@@ -511,8 +504,7 @@
         </h2>
 
         <p>
-            Tell us what you're working on.
-            We'll suggest the right next step.
+            Tell us your idea. We'll suggest the next step.
         </p>
 
         <div class="fm-actions">

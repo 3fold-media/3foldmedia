@@ -55,8 +55,7 @@ function formula(box) {
 export function initFormula() {
   const s = document.createElement("style");
   s.textContent = `.ai-section{overflow-x:clip}
-    .ai-diagram.is-formula{border:0;border-radius:0;background:none;box-shadow:none;padding-inline:0;overflow:visible}
-    .is-formula .ai-diagram-svg{max-width:540px;margin-block:28px}.is-formula .ai-core-label{display:none}`;
+    @media(min-width:1025px){.is-formula .ai-diagram-svg{max-width:400px;margin-block:0 18px}}.is-formula .ai-core-label{display:none}`;
   document.head.append(s);
 }
 export function scanFormula() { document.querySelectorAll(".ai-diagram").forEach(formula); }

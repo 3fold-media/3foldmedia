@@ -16,11 +16,7 @@ function IdentityDiagram({ disciplines }) {
   )
 
   return (
-    <div className="ai-diagram" data-motion="scale-in" data-motion-duration="1.2">
-      <div className="ai-diagram-label">
-        THE COLLECTIVE FORMULA
-      </div>
-
+    <div className="ai-diagram">
       <svg
         className="ai-diagram-svg"
         viewBox="0 0 460 400"
@@ -121,33 +117,9 @@ function IdentityDiagram({ disciplines }) {
         className="ai-diagram-description"
         aria-live="polite"
       >
-        {activeDiscipline
-          ? activeDiscipline.description
-          : 'Three disciplines. Stronger together.'}
+        {activeDiscipline?.description}
       </p>
     </div>
-  )
-}
-
-function PrincipleCard({ principle }) {
-  return (
-    <article className="ai-principle">
-      <div className="ai-principle-top">
-        <span className="ai-principle-number">
-          {principle.number}
-        </span>
-
-        <span
-          className="ai-principle-symbol"
-          aria-hidden="true"
-        >
-          +
-        </span>
-      </div>
-
-      <h3>{principle.title}</h3>
-      <p>{principle.description}</p>
-    </article>
   )
 }
 
@@ -158,44 +130,40 @@ export default function AgencyIdentity({
   return (
     <section
       className="ai-section"
-
       id={sectionId}
       aria-labelledby={`${sectionId}-title`}
     >
       <div className="ai-container">
 
-        <div className="ai-section-meta">
-          <span>{content.eyebrow}</span>
-          <span>{content.established}</span>
-        </div>
+        <p className="ai-kicker">{content.eyebrow}</p>
 
         <div className="ai-main-grid">
 
-          <div className="ai-editorial" data-motion="fade-up" data-motion-duration="1.1">
-            <h2
-              className="ai-headline"
-              id={`${sectionId}-title`}
-            >
-              {content.headline.map((line, index) => (
-                <span
-                  key={`${index}-${line}`}
-                  className={
-                    index === content.headline.length - 1
-                      ? 'ai-headline-accent'
-                      : undefined
-                  }
-                >
-                  {line}
-                </span>
-              ))}
-            </h2>
+          <h2
+            className="ai-headline"
+            id={`${sectionId}-title`}
+          >
+            {content.headline.map((line, index) => (
+              <span
+                key={line}
+                className={
+                  index === content.headline.length - 1
+                    ? 'ai-headline-accent'
+                    : undefined
+                }
+              >
+                {line}
+              </span>
+            ))}
+          </h2>
 
+          <IdentityDiagram
+            disciplines={content.disciplines}
+          />
+
+          <div className="ai-editorial">
             <p className="ai-introduction">
               {content.introduction}
-            </p>
-
-            <p className="ai-manifesto">
-              {content.manifesto}
             </p>
 
             {content.cta && (
@@ -209,49 +177,6 @@ export default function AgencyIdentity({
             )}
           </div>
 
-          <IdentityDiagram
-            disciplines={content.disciplines}
-          />
-
-        </div>
-
-        <div className="ai-statistics" data-motion="stagger" data-motion-stagger="0.15">
-          {content.statistics.map((statistic) => (
-            <div
-              className="ai-statistic"
-              key={statistic.label}
-            >
-              <span className="ai-statistic-value">
-                {statistic.value}
-              </span>
-
-              <span className="ai-statistic-label">
-                {statistic.label}
-              </span>
-            </div>
-          ))}
-        </div>
-
-        <div className="ai-principles-header" data-motion="fade-up">
-          <span className="ai-kicker">
-            OUR OPERATING PRINCIPLES
-          </span>
-
-          <h3>What drives us.</h3>
-        </div>
-
-        <div className="ai-principles-grid" data-motion="stagger" data-motion-stagger="0.12">
-          {content.principles.map((principle) => (
-            <PrincipleCard
-              key={principle.id}
-              principle={principle}
-            />
-          ))}
-        </div>
-
-        <div className="ai-section-footer">
-          <span>{content.location}</span>
-          <span>INDEPENDENT BY DESIGN.</span>
         </div>
 
       </div>

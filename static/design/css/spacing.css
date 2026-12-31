@@ -93,26 +93,6 @@ body .cc-eco-footer {
     padding-block: var(--sp-block) 0;
 }
 
-body .ai-section .ai-main-grid {
-    padding-block: var(--sp-block);
-}
-
-body .ai-section .ai-diagram {
-    padding-block: 0;
-}
-
-body .ai-section .ai-principles-header {
-    margin-block: var(--sp-block) calc(var(--sp-block) * .7);
-}
-
-body .ai-section .ai-principles-grid {
-    gap: var(--sp-card);
-}
-
-body .ai-section .ai-section-footer {
-    margin-top: var(--sp-block);
-}
-
 body .fm-process .fm-steps {
     margin-top: var(--sp-block);
 }

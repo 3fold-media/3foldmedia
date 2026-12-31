@@ -10,8 +10,7 @@
     const CARDS = [
         ".division-card", ".work-card", ".value-card", ".founder-card",
         ".location-card", ".custom-quote", ".sd-notes > div",
-        ".sd-next li > a", ".work-cta", ".contact__form-wrap",
-        ".ai-principle"
+        ".sd-next li > a", ".work-cta", ".contact__form-wrap"
     ].join(",");
 
     // big panels only get the light, not the lean
