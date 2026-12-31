@@ -1,0 +1,67 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+{{ article.meta_title or article.title }} | 3FoldMedia
+{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='blog.css') }}">
+
+<article class="article-page">
+
+    <header class="article-header" data-motion="fade-up">
+
+        <a class="blog-read" href="{{ url_for('insights') }}">
+            &larr; Back to insights
+        </a>
+
+        <p class="blog-eyebrow">{{ article.category }}</p>
+
+        <h1>{{ article.title }}</h1>
+
+        <p class="article-excerpt">{{ article.excerpt }}</p>
+
+        <div class="blog-meta">
+
+            <span>By {{ article.author }}</span>
+
+            {% if article.published_at %}
+                <span>{{ article.published_at[:10] }}</span>
+            {% endif %}
+
+        </div>
+
+    </header>
+
+    {% if article.image_path %}
+
+        <img class="article-cover"
+             src="{{ url_for('static', filename=article.image_path) }}"
+             alt="{{ article.title }}" data-motion="fade-up">
+
+    {% endif %}
+
+    <div class="article-content">
+
+        {{ content_html | safe }}
+
+    </div>
+
+    <div class="article-cta" data-motion="fade-up">
+
+        <h2>Ready to grow your business?</h2>
+
+        <p>Let's turn your ideas into digital experiences.</p>
+
+        <a href="{{ url_for('contact') }}">
+            Contact 3FoldMedia &rarr;
+        </a>
+
+    </div>
+
+</article>
+
+{% endblock %}

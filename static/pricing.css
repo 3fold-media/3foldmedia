@@ -1,0 +1,246 @@
+/* SCOPED ADMIN MODULE */
+
+.pricing-module {
+    --background: #05080e;
+    --surface: #101c30;
+    --border: #26364d;
+    --blue: #007bff;
+    --cyan: #00c8ff;
+    --text: #f5f7fa;
+    --muted: #a1aab8;
+}
+
+.pricing-module * {
+    box-sizing: border-box;
+}
+
+.pricing-module {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: Inter, Arial, sans-serif;
+    line-height: 1.6;
+}
+
+.pricing-module .pricing-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 20px 5%;
+    border-bottom: 1px solid var(--border);
+}
+
+.pricing-module .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.pricing-module .brand img {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.pricing-module .pricing-container {
+    width: min(1100px, 92%);
+    margin: 45px auto;
+}
+
+.pricing-module .page-heading {
+    margin-bottom: 32px;
+}
+
+.pricing-module .eyebrow {
+    color: var(--cyan);
+    font-size: 12px;
+    letter-spacing: 2px;
+    font-weight: 700;
+}
+
+.pricing-module h1 {
+    font-size: clamp(32px, 5vw, 48px);
+    margin: 8px 0;
+}
+
+.pricing-module .page-heading p:not(.eyebrow) {
+    color: var(--muted);
+}
+
+.pricing-module .service-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 18px;
+}
+
+.pricing-module .service-panel h2 {
+    font-size: 19px;
+    margin: 0 0 20px;
+}
+
+.pricing-module .package-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.pricing-module .package-field label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.pricing-module .price-input {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--background);
+    overflow: hidden;
+}
+
+.pricing-module .price-input span {
+    padding: 12px;
+    color: var(--cyan);
+    font-size: 13px;
+}
+
+.pricing-module .price-input input {
+    width: 100%;
+    min-width: 0;
+    padding: 14px 10px;
+    background: transparent;
+    color: var(--text);
+    border: none;
+    font-size: 18px;
+}
+
+.pricing-module .price-input:focus-within {
+    border-color: var(--cyan);
+    outline: 1px solid var(--cyan);
+}
+
+.pricing-module .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.pricing-module .back-button,
+.pricing-module .save-button {
+    display: inline-block;
+    padding: 12px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.pricing-module .back-button {
+    border: 1px solid var(--border);
+}
+
+.pricing-module .save-button {
+    background: #0064d6;
+    border: none;
+    cursor: pointer;
+}
+
+.pricing-module .save-button:hover {
+    background: #0054b5;
+}
+
+.pricing-module a:focus-visible,
+.pricing-module button:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 4px;
+}
+
+.pricing-module .message {
+    padding: 16px;
+    border-radius: 8px;
+    margin-bottom: 24px;
+}
+
+.pricing-module .success {
+    background: #123526;
+    color: #86efac;
+}
+
+.pricing-module .error {
+    background: #39191f;
+    color: #fca5a5;
+}
+
+@media (max-width: 650px) {
+.pricing-module .package-grid {
+        grid-template-columns: 1fr;
+    }
+
+.pricing-module .service-panel {
+        padding: 18px;
+    }
+
+.pricing-module .form-actions > * {
+        width: 100%;
+        text-align: center;
+    }
+
+
+
+}
+
+
+.pricing-module {
+    min-width: 0;
+    width: 100%;
+}
+
+.pricing-module .container,
+.pricing-module .pricing-container {
+    width: 100%;
+    margin: 0 auto;
+}
+
+.pricing-module .editor {
+    max-width: 850px;
+}
+
+.pricing-module .project-card {
+    min-width: 0;
+}
+
+.pricing-module .project-actions {
+    flex-wrap: wrap;
+}
+
+.pricing-module .page-heading h1 {
+    font-size: clamp(26px, 4vw, 38px);
+}
+
+@media (max-width: 1100px) {
+    .pricing-module .package-grid {
+        grid-template-columns: repeat(
+            2, minmax(0, 1fr)
+        );
+    }
+}
+
+@media (max-width: 650px) {
+    .pricing-module .package-grid {
+        grid-template-columns: 1fr;
+    }
+}

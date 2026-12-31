@@ -1,0 +1,195 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Article Editor | 3FoldMedia{% endblock %}
+
+{% block page_title %}Article Editor{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='portfolio.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="cms-module">
+    <div class="container editor">
+
+<p class="eyebrow">ARTICLE EDITOR</p>
+
+    <h1>
+        {% if article and article.id %}
+            Edit article
+        {% else %}
+            Create article
+        {% endif %}
+    </h1>
+
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+        <div class="notice {{ category }}" role="alert">
+            {{ message }}
+        </div>
+    {% endfor %}
+
+    <form method="POST"
+          enctype="multipart/form-data"
+          class="editor-form">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <section class="panel">
+
+            <h2>Article information</h2>
+
+            <label for="title">Article title *</label>
+
+            <input type="text"
+                   id="title"
+                   name="title"
+                   maxlength="150"
+                   value="{{ article.title if article else '' }}"
+                   required>
+
+            <label for="category">Category *</label>
+
+            <select id="category" name="category" required>
+
+                {% for category in categories %}
+
+                    <option value="{{ category }}"
+                        {% if article and article.category == category %}
+                            selected
+                        {% endif %}>
+                        {{ category }}
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+            <label for="author">Author</label>
+
+            <input type="text"
+                   id="author"
+                   name="author"
+                   maxlength="100"
+                   value="{{ article.author if article else '3FoldMedia' }}">
+
+            <label for="excerpt">Short description *</label>
+
+            <textarea id="excerpt"
+                      name="excerpt"
+                      rows="3"
+                      maxlength="500"
+                      required>{{ article.excerpt if article else '' }}</textarea>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Article content</h2>
+
+            <p class="muted small">
+                Markdown supported: ## Heading, **Bold**,
+                *Italic*, - List item, [Link](https://example.com)
+            </p>
+
+            <label for="content">Full article *</label>
+
+            <textarea id="content"
+                      name="content"
+                      rows="20"
+                      maxlength="30000"
+                      required>{{ article.content if article else '' }}</textarea>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Cover image</h2>
+
+            {% if article and article.image_path %}
+
+                <img class="current-image"
+                     src="{{ url_for('static', filename=article.image_path) }}"
+                     alt="Current article cover">
+
+            {% endif %}
+
+            <label for="image">Upload cover image</label>
+
+            <input type="file"
+                   id="image"
+                   name="image"
+                   accept="image/jpeg,image/png,image/webp">
+
+            <p class="muted small">
+                JPG, PNG or WebP. Maximum 5 MB.
+            </p>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>SEO settings</h2>
+
+            <label for="meta_title">SEO title</label>
+
+            <input type="text"
+                   id="meta_title"
+                   name="meta_title"
+                   maxlength="70"
+                   value="{{ (article.meta_title or '') if article else '' }}">
+
+            <label for="meta_description">Meta description</label>
+
+            <textarea id="meta_description"
+                      name="meta_description"
+                      maxlength="160"
+                      rows="3">{{ (article.meta_description or '') if article else '' }}</textarea>
+
+            <p class="muted small">
+                Leave these fields empty to use your article title
+                and excerpt as defaults.
+            </p>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Publishing settings</h2>
+
+            <label class="check-option">
+
+                <input type="checkbox"
+                       name="published"
+                       {% if article and article.published %}checked{% endif %}>
+
+                <span>
+                    <strong>Publish article</strong>
+                    <small>Make this article visible on the public website.</small>
+                </span>
+
+            </label>
+
+        </section>
+
+        <div class="form-actions">
+
+            <a class="btn secondary" href="{{ url_for('admin_blog') }}">
+                Cancel
+            </a>
+
+            <button type="submit" class="btn primary">
+                Save article
+            </button>
+
+        </div>
+
+    </form>
+
+    </div>
+</div>
+
+{% endblock %}

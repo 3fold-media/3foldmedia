@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}About — 3FoldMedia{% endblock %}
+{% block meta_description %}3FoldMedia is a digital marketing agency based in Ajman, UAE, built around strategy, design and technology. Meet the founders and our working values.{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+  <div class="container page-hero__inner">
+    <p class="eyebrow reveal">About us</p>
+    <h1 class="page-hero__title" data-motion="fade-up">
+      Small team. <span class="grad-text">Joined-up thinking</span>.
+    </h1>
+    <p class="page-hero__lead" data-motion="fade-up">
+      3FoldMedia is a hybrid creative and technology agency. We combine
+      strategy, design and engineering in one team so brands get a coherent
+      outcome — not a pile of disconnected deliverables.
+    </p>
+  </div>
+</section>
+
+<section class="section" id="about">
+  <div class="container about">
+    <div class="about__text" data-motion="fade-up">
+      <h2 class="section__title">How we work</h2>
+
+      <p>
+        We're hands-on. You work directly with the people doing the work —
+        no layers of account management and no handoffs to a team you've
+        never met.
+      </p>
+      <p>
+        We keep our project load manageable so each engagement gets proper
+        attention, and we're upfront about what's realistic within your
+        budget and timeline.
+      </p>
+
+      <a class="btn btn--ghost" href="{{ url_for('contact') }}">Talk to us</a>
+    </div>
+
+    <ul class="about__values">
+      <li class="value-card" data-motion="fade-up">
+        <span class="value-card__num" aria-hidden="true">01</span>
+        <h3>Clarity over jargon</h3>
+        <p>Plain-English proposals, fixed scopes and no hidden extras.</p>
+      </li>
+      <li class="value-card" data-motion="fade-up">
+        <span class="value-card__num" aria-hidden="true">02</span>
+        <h3>Systems over one-offs</h3>
+        <p>We build things you can maintain and extend, not fragile campaigns.</p>
+      </li>
+      <li class="value-card" data-motion="fade-up">
+        <span class="value-card__num" aria-hidden="true">03</span>
+        <h3>Partnership over handoffs</h3>
+        <p>You talk to the people doing the work, from kickoff to delivery.</p>
+      </li>
+      <li class="value-card" data-motion="fade-up">
+        <span class="value-card__num" aria-hidden="true">04</span>
+        <h3>Measurement over guesswork</h3>
+        <p>Every project starts with what we'll measure and ends with what we learned.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="section section--alt" id="founders">
+  <div class="container">
+    <header class="section__head" data-motion="fade-up">
+      <p class="eyebrow">Leadership</p>
+      <h2 class="section__title">Meet the founders</h2>
+      <p class="section__lead">
+        The co-founders behind 3FoldMedia. You'll work directly with them
+        on every engagement.
+      </p>
+    </header>
+
+
+<ul class="founders__grid">
+
+  {% for name, initials in [
+    ("Muhammad Haider Ali", "MHA"),
+    ("Rahil Ahmed", "RA"),
+    ("Ahmed Kamran", "AK")
+  ] %}
+
+  <li class="founder-card" data-motion="fade-up">
+    <div class="founder-card__photo">
+      <span class="founder-card__initials" aria-hidden="true">
+        {{ initials }}
+      </span>
+      <span class="founder-card__photo-tag">Co-Founder</span>
+    </div>
+
+    <div class="founder-card__body">
+      <h3 class="founder-card__name">{{ name }}</h3>
+      <p class="founder-card__role">Co-Founder</p>
+
+      <p class="founder-card__bio">
+        Co-Founder at 3FoldMedia.
+        <span class="founder-card__bio-pending">
+          Full biography coming soon.
+        </span>
+      </p>
+    </div>
+  </li>
+
+  {% endfor %}
+
+</ul>
+
+    </ul>
+  </div>
+</section>
+
+<section class="section" id="location">
+  <div class="container">
+    <div class="location-card" data-motion="fade-up">
+      <div class="location-card__text">
+        <p class="eyebrow">Where we are</p>
+        <h2 class="section__title">Based in Ajman, UAE</h2>
+        <p>City Towers, Al Nuaimiya, Ajman, United Arab Emirates.</p>
+      </div>
+      <div class="location-card__actions">
+        <a class="btn btn--ghost" href="https://share.google/zlAxTf8W7buPBNiXz" target="_blank" rel="noopener noreferrer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 21s-7-6.2-7-12a7 7 0 1 1 14 0c0 5.8-7 12-7 12z" />
+            <circle cx="12" cy="9" r="2.5" />
+          </svg>
+          Get Directions
+        </a>
+        <a class="btn btn--primary" href="{{ url_for('contact') }}">Start a project</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

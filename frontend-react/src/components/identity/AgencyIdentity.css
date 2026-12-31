@@ -1,0 +1,584 @@
+/* =========================================
+   AGENCY IDENTITY — THE HUMAN EQUATION
+   ========================================= */
+
+.ai-section {
+  --ai-background: #F5F3EF;
+  --ai-text: #141419;
+  --ai-muted: #62626C;
+  --ai-accent: #7540D9;
+  --ai-border: rgba(20, 20, 25, 0.14);
+
+  width: 100%;
+  padding: clamp(80px, 10vw, 150px) 0;
+  background: var(--ai-background);
+  color: var(--ai-text);
+  scroll-margin-top: 100px;
+}
+
+.ai-section *,
+.ai-section *::before,
+.ai-section *::after {
+  box-sizing: border-box;
+}
+
+.ai-container {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding-inline: clamp(20px, 5vw, 80px);
+}
+
+/* SECTION METADATA */
+
+.ai-section-meta,
+.ai-section-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ai-muted);
+}
+
+.ai-section-meta {
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--ai-border);
+}
+
+/* MAIN EDITORIAL GRID */
+
+.ai-main-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: center;
+  gap: clamp(32px, 5vw, 80px);
+  padding-block: clamp(48px, 7vw, 100px);
+}
+
+.ai-editorial {
+  min-width: 0;
+}
+
+.ai-headline {
+  margin: 0 0 32px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(3rem, 6vw, 6.5rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.065em;
+  color: var(--ai-text);
+}
+
+.ai-headline span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.ai-headline .ai-headline-accent {
+  color: var(--ai-accent);
+}
+
+.ai-introduction {
+  max-width: 580px;
+  margin: 0 0 20px;
+  font-size: clamp(1.15rem, 1.8vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--ai-text);
+}
+
+.ai-manifesto {
+  max-width: 540px;
+  margin: 0 0 32px;
+  font-size: 1rem;
+  line-height: 1.85;
+  color: var(--ai-muted);
+}
+
+/* CTA */
+
+.ai-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+
+  min-height: 54px;
+  padding: 14px 26px;
+  border-radius: 100px;
+
+  background: var(--ai-text);
+  color: #FFFFFF;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+
+  transition:
+    background 250ms ease,
+    transform 250ms ease;
+}
+
+.ai-cta span {
+  transition: transform 250ms ease;
+}
+
+/* COLLECTIVE FORMULA */
+
+.ai-diagram {
+  min-width: 0;
+  padding: clamp(20px, 3vw, 40px);
+  border: 1px solid var(--ai-border);
+  border-radius: 28px;
+
+  background:
+    radial-gradient(
+      ellipse at 20% 20%,
+      rgba(133, 77, 255, 0.07),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse at 85% 80%,
+      rgba(94, 234, 212, 0.12),
+      transparent 55%
+    ),
+    rgba(255, 255, 255, 0.35);
+}
+
+.ai-diagram-label {
+  text-align: center;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.15em;
+  color: var(--ai-muted);
+}
+
+.ai-diagram-svg {
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+  margin: 16px auto;
+  overflow: visible;
+}
+
+.ai-orbit {
+  fill: none;
+  stroke: var(--ai-text);
+  stroke-opacity: 0.15;
+  stroke-width: 1;
+  stroke-dasharray: 3 7;
+}
+
+.ai-orbit--inner {
+  stroke-dasharray: none;
+  stroke-opacity: 0.08;
+}
+
+.ai-node-circle {
+  fill: var(--node-color);
+  fill-opacity: 0.14;
+  stroke: var(--node-color);
+  stroke-width: 1.2;
+
+  transition:
+    fill-opacity 400ms ease,
+    stroke-width 400ms ease;
+}
+
+.ai-diagram-node--active .ai-node-circle {
+  fill-opacity: 0.42;
+  stroke-width: 2.5;
+}
+
+.ai-node-label {
+  fill: var(--ai-text);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.ai-diagram-core {
+  fill: var(--ai-text);
+}
+
+.ai-core-label {
+  fill: #FFFFFF;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+/* INTERACTIVE CONTROLS */
+
+.ai-diagram-controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ai-discipline-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--ai-border);
+  border-radius: 100px;
+
+  background: transparent;
+  color: var(--ai-text);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+
+  transition:
+    background 250ms ease,
+    border-color 250ms ease;
+}
+
+.ai-discipline-button--active {
+  background: color-mix(
+    in srgb,
+    var(--node-color) 20%,
+    transparent
+  );
+
+  border-color: var(--node-color);
+  font-weight: 700;
+}
+
+.ai-discipline-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--node-color);
+}
+
+.ai-diagram-description {
+  min-height: 3.2em;
+  margin: 22px 0 0;
+  text-align: center;
+  color: var(--ai-muted);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+/* STATISTICS */
+
+.ai-statistics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  border-top: 1px solid var(--ai-border);
+  border-bottom: 1px solid var(--ai-border);
+}
+
+.ai-statistic {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: clamp(24px, 4vw, 48px);
+}
+
+.ai-statistic:first-child {
+  padding-left: 0;
+}
+
+.ai-statistic + .ai-statistic {
+  border-left: 1px solid var(--ai-border);
+}
+
+.ai-statistic-value {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(2.8rem, 5vw, 5.5rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.06em;
+}
+
+.ai-statistic-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ai-muted);
+}
+
+/* OPERATING PRINCIPLES */
+
+.ai-principles-header {
+  margin-top: clamp(60px, 8vw, 110px);
+  margin-bottom: 32px;
+}
+
+.ai-kicker {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  color: var(--ai-muted);
+}
+
+.ai-principles-header h3 {
+  margin: 12px 0 0;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(2rem, 4vw, 4rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+  color: var(--ai-text);
+}
+
+.ai-principles-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ai-principle {
+  min-width: 0;
+  min-height: 240px;
+  padding: clamp(20px, 2.5vw, 32px);
+  border: 1px solid var(--ai-border);
+  border-radius: 20px;
+
+  background: rgba(255, 255, 255, 0.45);
+
+  transition:
+    background 300ms ease,
+    border-color 300ms ease,
+    transform 300ms ease;
+}
+
+.ai-principle-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 40px;
+}
+
+.ai-principle-number {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.78rem;
+  color: var(--ai-accent);
+}
+
+.ai-principle-symbol {
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--ai-accent);
+  transition: transform 300ms ease;
+}
+
+.ai-principle h3 {
+  margin: 0 0 12px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(1.2rem, 1.7vw, 1.6rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  color: var(--ai-text);
+  overflow-wrap: anywhere;
+}
+
+.ai-principle p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: var(--ai-muted);
+}
+
+/* FOOTER */
+
+.ai-section-footer {
+  margin-top: clamp(40px, 6vw, 80px);
+  padding-top: 24px;
+  border-top: 1px solid var(--ai-border);
+}
+
+/* ACCESSIBILITY */
+
+.ai-cta:focus-visible,
+.ai-discipline-button:focus-visible {
+  outline: 3px solid var(--ai-accent);
+  outline-offset: 4px;
+}
+
+/* DESKTOP INTERACTIONS */
+
+@media (hover: hover) and (pointer: fine) {
+  .ai-cta:hover {
+    background: var(--ai-accent);
+    color: #FFFFFF;
+    transform: translateY(-3px);
+  }
+
+  .ai-cta:hover span {
+    transform: translate(3px, -3px);
+  }
+
+  .ai-discipline-button:hover {
+    border-color: var(--node-color);
+  }
+
+  .ai-principle:hover {
+    background: #FFFFFF;
+    border-color: var(--ai-accent);
+    transform: translateY(-6px);
+  }
+
+  .ai-principle:hover .ai-principle-symbol {
+    transform: rotate(90deg);
+  }
+}
+
+/* TABLET */
+
+@media (max-width: 1024px) {
+  .ai-main-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ai-diagram {
+    width: 100%;
+    max-width: 650px;
+    margin-inline: auto;
+  }
+
+  .ai-principles-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 640px) {
+  .ai-section {
+    padding-block: 64px;
+  }
+
+  .ai-main-grid {
+    gap: 40px;
+    padding-block: 40px;
+  }
+
+  .ai-headline {
+    font-size: clamp(2.6rem, 10vw, 4rem);
+    margin-bottom: 24px;
+  }
+
+  .ai-introduction {
+    font-size: 1.1rem;
+  }
+
+  .ai-manifesto {
+    font-size: 0.95rem;
+  }
+
+  .ai-cta {
+    width: 100%;
+  }
+
+  .ai-diagram {
+    padding: 20px 12px;
+    border-radius: 20px;
+  }
+
+  .ai-discipline-button {
+    padding: 8px 10px;
+    font-size: 0.72rem;
+  }
+
+  .ai-statistic {
+    padding: 22px 10px;
+  }
+
+  .ai-statistic-value {
+    font-size: clamp(2rem, 9vw, 3rem);
+  }
+
+  .ai-statistic-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.03em;
+    overflow-wrap: anywhere;
+  }
+
+  .ai-principles-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .ai-principle {
+    min-height: auto;
+    padding: 24px;
+  }
+
+  .ai-principle-top {
+    margin-bottom: 24px;
+  }
+
+  .ai-section-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-section *,
+  .ai-section *::before,
+  .ai-section *::after {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+/* =========================================
+   AGENCY IDENTITY — MOTION SYSTEM
+   ========================================= */
+
+@media (prefers-reduced-motion: no-preference)
+       and (hover: hover) {
+
+    .ai-diagram:hover .ai-orbit {
+        animation: ai-orbit-flow 12s linear 1;
+    }
+
+    .ai-diagram:hover .ai-diagram-core {
+        transform-origin: 230px 172px;
+        animation: ai-core-pulse 2s ease-in-out 2;
+    }
+}
+
+@keyframes ai-orbit-flow {
+    from {
+        stroke-dashoffset: 0;
+    }
+
+    to {
+        stroke-dashoffset: -120;
+    }
+}
+
+@keyframes ai-core-pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.08);
+    }
+}

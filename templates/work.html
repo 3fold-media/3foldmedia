@@ -1,0 +1,172 @@
+
+{% extends "base.html" %}
+
+{% block title %}Our Work | 3FoldMedia{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='work.css') }}">
+
+<section class="work-hero">
+
+    <div class="work-container">
+
+        <span class="work-eyebrow">
+            OUR PORTFOLIO
+        </span>
+
+        <h1>
+            Ideas transformed into
+            <span>digital experiences.</span>
+        </h1>
+
+        <p>
+            Explore our projects across development,
+            marketing, design and digital innovation.
+        </p>
+
+    </div>
+
+</section>
+
+<section class="work-section">
+
+    <div class="work-container">
+
+        {% if projects %}
+
+            <div class="work-filters">
+
+                <button class="work-filter active"
+                        data-category="all"
+                        aria-pressed="true">
+                    All Projects
+                </button>
+
+                {% for category in projects | map(attribute='category') | unique | sort %}
+
+                    <button class="work-filter"
+                            data-category="{{ category }}"
+                            aria-pressed="false">
+                        {{ category }}
+                    </button>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="work-grid">
+
+                {% for project in projects %}
+
+                    <article class="work-card"
+                             data-category="{{ project.category }}" data-motion="fade-up">
+
+                        <div class="work-image">
+
+                            {% if project.image_path %}
+
+                                <img src="{{ url_for('static', filename=project.image_path) }}"
+                                     alt="{{ project.title }}"
+                                     loading="lazy">
+
+                            {% else %}
+
+                                <div class="work-placeholder">
+                                    3FoldMedia
+                                </div>
+
+                            {% endif %}
+
+                            {% if project.featured %}
+
+                                <span class="work-featured">
+                                    Featured
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                        <div class="work-card-content">
+
+                            <span class="work-category">
+                                {{ project.category }}
+                            </span>
+
+                            <h2>{{ project.title }}</h2>
+
+                            {% if project.client_name %}
+
+                                <p class="work-client">
+                                    Client: {{ project.client_name }}
+                                </p>
+
+                            {% endif %}
+
+                            <p class="work-description">
+                                {{ project.description }}
+                            </p>
+
+                            {% if project.project_url %}
+
+                                <a class="work-link"
+                                   href="{{ project.project_url }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer">
+                                    View live project &nearr;
+                                </a>
+
+                            {% endif %}
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="work-empty" data-motion="fade-up">
+
+                <span class="work-eyebrow">
+                    SOMETHING IS COMING
+                </span>
+
+                <h2>Our next chapter is taking shape.</h2>
+
+                <p>
+                    We're building new digital experiences.
+                    Check back soon to explore our latest work.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+        <div class="work-cta" data-motion="fade-up">
+
+            <h2>Let's build something remarkable.</h2>
+
+            <p>
+                Your next project starts with a conversation.
+            </p>
+
+            <a href="{{ url_for('contact') }}">
+                Start your project &rarr;
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+<script defer
+        src="{{ url_for('static', filename='work.js') }}">
+</script>
+
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Pricing Management | 3FoldMedia{% endblock %}
+
+{% block page_title %}Pricing{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='pricing.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="pricing-module">
+    <div class="pricing-container">
+
+<div class="page-heading">
+            <p class="eyebrow">CONTENT MANAGEMENT</p>
+            <h1>Manage pricing</h1>
+            <p>
+                Manage internal reference prices for your services.
+                These prices are private and are not displayed publicly.
+            </p>
+        </div>
+
+        {% if success %}
+            <div class="message success" role="status">
+                Prices updated successfully.
+            </div>
+        {% endif %}
+
+        {% if error %}
+            <div class="message error" role="alert">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        <form method="POST"
+              action="{{ url_for('admin_pricing') }}">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            {% for service, packages in groups.items() %}
+
+                <section class="service-panel">
+
+                    <h2>
+                        {{ service.replace('-', ' ').title() }}
+                    </h2>
+
+                    <div class="package-grid">
+
+                        {% for package in packages %}
+
+                            <div class="package-field">
+
+                                <label for="price_{{ package.id }}">
+                                    {{ package.tier }}
+                                </label>
+
+                                <div class="price-input">
+
+                                    <span>AED</span>
+
+                                    <input
+                                        type="number"
+                                        id="price_{{ package.id }}"
+                                        name="price_{{ package.id }}"
+                                        value="{{ package.price }}"
+                                        min="0"
+                                        max="1000000"
+                                        step="1"
+                                        required
+                                    >
+
+                                </div>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                </section>
+
+            {% endfor %}
+
+            <div class="form-actions">
+
+                <a href="{{ url_for('services') }}"
+                   class="back-button">
+                    View public services
+                </a>
+
+                <button type="submit" class="save-button">
+                    Save all prices
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}

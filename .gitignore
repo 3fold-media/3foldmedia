@@ -1,0 +1,42 @@
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+*.db-journal
+
+# User uploads
+static/uploads/
+
+# Temporary files
+*.zip
+*.log
+*.bak
+backups/
+Frontend/
+
+# Testing
+.pytest_cache/
+.coverage
+
+# Operating system
+.DS_Store
+Thumbs.db
+# React and Vite
+/frontend-react/node_modules/
+/frontend-react/dist/
+/static/react/

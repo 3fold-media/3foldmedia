@@ -1,0 +1,70 @@
+/* CHROMATIC CINEMA — TYPOGRAPHY */
+
+.cc-display {
+
+    font-family: var(--cc-font-display);
+    font-size: clamp(3rem, 7vw, 7.5rem);
+    font-weight: 700;
+    line-height: 0.98;
+    letter-spacing: -0.065em;
+    overflow-wrap: anywhere;
+
+}
+
+.cc-heading {
+
+    font-family: var(--cc-font-display);
+    font-size: clamp(2.25rem, 5vw, 5rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.05em;
+
+}
+
+.cc-subheading {
+
+    font-family: var(--cc-font-display);
+    font-size: clamp(1.4rem, 2.5vw, 2rem);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+
+}
+
+.cc-body {
+
+    font-family: var(--cc-font-body);
+    font-size: clamp(1rem, 1.3vw, 1.125rem);
+    line-height: 1.75;
+
+}
+
+.cc-label {
+
+    font-family: var(--cc-font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    line-height: 1.5;
+    text-transform: uppercase;
+
+}
+
+.cc-spectrum-text {
+
+    color: var(--cc-lavender);
+
+}
+
+@supports (background-clip: text) {
+
+    .cc-spectrum-text {
+
+        background: var(--cc-gradient-spectrum);
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+
+    }
+
+}

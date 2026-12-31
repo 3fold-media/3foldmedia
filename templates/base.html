@@ -1,0 +1,453 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#09090F" />
+
+  <!-- Dynamic SEO -->
+  <title>{{ seo.title }}</title>
+
+  <meta name="description" content="{{ seo.description }}" />
+
+  <link rel="canonical" href="{{ seo.canonical }}" />
+
+  <meta name="robots"
+        content="{{ 'index, follow' if seo.indexable else 'noindex, nofollow' }}" />
+
+  <!-- Open Graph -->
+  <meta property="og:site_name" content="3FoldMedia" />
+
+  <meta property="og:type"
+        content="{{ 'article' if request.endpoint == 'article_detail' else 'website' }}" />
+
+  <meta property="og:title" content="{{ seo.title }}" />
+  <meta property="og:description" content="{{ seo.description }}" />
+  <meta property="og:image" content="{{ seo.image }}" />
+  <meta property="og:url" content="{{ seo.canonical }}" />
+
+  <!-- Social Sharing -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{{ seo.title }}" />
+  <meta name="twitter:description" content="{{ seo.description }}" />
+  <meta name="twitter:image" content="{{ seo.image }}" />
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/jpeg"
+        href="{{ url_for('static', filename='Assets/Logo.jpeg') }}" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}" />
+
+  <link rel="stylesheet"
+        href="{{ url_for('static', filename='service-visuals.css') }}" />
+
+  <!-- Chromatic Cinema Typography -->
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Chromatic Cinema Design System -->
+
+  <link rel="stylesheet"
+        href="{{ url_for('static', filename='design/css/tokens.css') }}" />
+
+  <link rel="stylesheet"
+        href="{{ url_for('static', filename='design/css/typography.css') }}" />
+
+  <link rel="stylesheet"
+        href="{{ url_for('static', filename='design/css/components.css') }}" />
+
+  <link rel="stylesheet"
+        href="{{ url_for('static', filename='design/css/layout.css') }}" />
+
+  <link rel="stylesheet"
+        href="{{ url_for('static', filename='design/css/motion.css') }}" />
+
+  <link rel="stylesheet"
+        href="{{ url_for('static', filename='design/css/responsive.css') }}" />
+
+  {% block extra_css %}{% endblock %}
+
+
+
+  <!-- Chromatic Cinema Hero -->
+  {% if request.endpoint == 'home' %}
+  <link rel="stylesheet"
+        href="{{ url_for('static', filename='design/css/hero.css') }}">
+  {% endif %}
+
+<link rel="stylesheet" href="/static/design/css/navigation.css">
+
+  {% if request.endpoint == 'home' %}
+  <link rel="stylesheet"
+        href="{{ url_for('static', filename='design/css/homepage.css') }}">
+  {% endif %}
+  {% if request.endpoint == 'home' %}
+    {{ vite_assets() }}
+{% endif %}
+
+  <link rel="stylesheet"
+        href="{{ url_for('static', filename='design/css/motion-engine.css') }}">
+
+
+  <link rel="stylesheet"
+        href="{{ url_for('static', filename='design/css/inner-pages.css') }}">
+
+</head>
+
+<body class="{% if request.endpoint in ['services', 'work', 'about', 'insights', 'contact', 'article_detail'] %}fm-inner{% endif %}">
+
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <!-- Header -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header__inner">
+
+      <a class="logo"
+         href="{{ url_for('home') }}"
+         aria-label="3FoldMedia — home">
+
+        <img
+          class="logo__img"
+          src="{{ url_for('static', filename='Assets/Logo.jpeg') }}"
+          alt="3FoldMedia logo"
+          width="36"
+          height="36"
+          loading="eager"
+          decoding="async"
+        />
+
+        <span class="logo__text">3Fold<span>Media</span></span>
+
+      </a>
+
+      <!-- Navigation -->
+      <nav class="nav" id="primaryNav" aria-label="Primary navigation">
+
+        <ul class="nav__list">
+
+          {% set nav_items = [
+            ('home', 'Home'),
+            ('services', 'Services'),
+            ('work', 'Work'),
+            ('about', 'About'),
+            ('insights', 'Insights'),
+            ('contact', 'Contact')
+          ] %}
+
+          {% for endpoint, label in nav_items %}
+
+          <li>
+            <a
+              class="nav__link {% if request.endpoint == endpoint %}is-active{% endif %}"
+              href="{{ url_for(endpoint) }}"
+              {% if request.endpoint == endpoint %}aria-current="page"{% endif %}
+            >{{ label }}</a>
+          </li>
+
+          {% endfor %}
+
+        </ul>
+
+        <a class="btn btn--primary btn--sm nav__cta"
+           href="{{ url_for('contact') }}">
+          Start a project
+        </a>
+
+      </nav>
+
+      <!-- Mobile Menu -->
+      <button
+        class="nav-toggle"
+        id="navToggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="primaryNav"
+        aria-label="Open menu"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+    </div>
+  </header>
+
+  <!-- Page Content -->
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+
+    <div class="container footer__inner">
+
+      <!-- Brand -->
+      <div class="footer__brand">
+
+        <a class="logo"
+           href="{{ url_for('home') }}"
+           aria-label="3FoldMedia — home">
+
+          <img
+            class="logo__img"
+            src="{{ url_for('static', filename='Assets/Logo.jpeg') }}"
+            alt="3FoldMedia logo"
+            width="36"
+            height="36"
+            loading="lazy"
+            decoding="async"
+          />
+
+          <span class="logo__text">3Fold<span>Media</span></span>
+
+        </a>
+
+        <p class="footer__tagline">
+          A hybrid creative and technology agency based in Ajman, UAE.
+        </p>
+
+      </div>
+
+      <!-- Footer Navigation -->
+      <nav class="footer__col" aria-label="Footer navigation">
+
+        <h3 class="footer__heading">Explore</h3>
+
+        <ul>
+          <li><a href="{{ url_for('home') }}">Home</a></li>
+          <li><a href="{{ url_for('services') }}">Services</a></li>
+          <li><a href="{{ url_for('work') }}">Work</a></li>
+          <li><a href="{{ url_for('about') }}">About</a></li>
+          <li><a href="{{ url_for('insights') }}">Insights</a></li>
+          <li><a href="{{ url_for('contact') }}">Contact</a></li>
+        </ul>
+
+      </nav>
+
+      <!-- Footer Services -->
+      <div class="footer__col">
+
+        <h3 class="footer__heading">Services</h3>
+
+        <ul>
+          <li>
+            <a href="{{ url_for('services') }}#branding-design">
+              Branding &amp; Design
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('services') }}#web-development">
+              Web Development
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('services') }}#social-media">
+              Social Media Management
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('services') }}#paid-advertising">
+              Paid Advertising
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('services') }}#video-editing">
+              Creative &amp; Content Production
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('services') }}#seo">
+              SEO &amp; Organic Growth
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('services') }}#lead-generation">
+              Lead Generation &amp; Sales
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('services') }}#analytics">
+              Analytics &amp; Business Intelligence
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('services') }}#ai-automation">
+              AI &amp; Business Automation
+            </a>
+          </li>
+        </ul>
+
+      </div>
+
+      <!-- Contact Information -->
+      <div class="footer__col">
+
+        <h3 class="footer__heading">Get in touch</h3>
+
+        <ul class="footer__contact">
+
+          <li>
+            <a href="tel:+971508170056">
+              +971 50 817 0056
+            </a>
+          </li>
+
+          <li>
+            <a href="https://wa.me/971508170056"
+               target="_blank"
+               rel="noopener noreferrer">
+              WhatsApp
+            </a>
+          </li>
+
+          <li>
+            <a href="mailto:info@3foldmedia.ae">
+              info@3foldmedia.ae
+            </a>
+          </li>
+
+          <li>
+            <span>City Towers, Al Nuaimiya,<br />Ajman, UAE</span>
+          </li>
+
+          <li>
+            <a
+              class="btn btn--ghost btn--sm footer__directions"
+              href="https://share.google/zlAxTf8W7buPBNiXz"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Get Directions
+            </a>
+          </li>
+
+        </ul>
+
+      </div>
+
+    </div>
+
+    <!-- Footer Bottom -->
+    <div class="container footer__bottom">
+
+      <p>
+        &copy; <span id="year">2026</span>
+        3FoldMedia. All rights reserved.
+      </p>
+
+      <div class="footer__bottom-meta">
+
+        <a href="{{ url_for('login') }}"
+           class="footer__login-link">
+
+          <svg viewBox="0 0 24 24"
+               width="13"
+               height="13"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="2"
+               stroke-linecap="round"
+               stroke-linejoin="round"
+               aria-hidden="true">
+
+            <rect x="4" y="10" width="16" height="11" rx="2" />
+            <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+
+          </svg>
+
+          <span>Founder login</span>
+
+        </a>
+
+        <p class="footer__disclaimer">
+          Portfolio items are sample concept work, not client case studies.
+        </p>
+
+      </div>
+
+    </div>
+
+  </footer>
+
+  <!-- Floating WhatsApp Button -->
+  <a
+    class="whatsapp-fab"
+    href="https://wa.me/971508170056?text=Hi%203FoldMedia%2C%20I%27d%20like%20to%20discuss%20a%20project."
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Chat with 3FoldMedia on WhatsApp"
+  >
+
+    <svg viewBox="0 0 24 24"
+         width="20"
+         height="20"
+         fill="currentColor"
+         aria-hidden="true">
+
+      <path d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.6-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.01-1.04 2.46s1.06 2.85 1.21 3.05c.15.2 2.09 3.2 5.07 4.48.71.31 1.26.49 1.69.63.71.23 1.36.19 1.87.12.57-.09 1.75-.72 2-1.41.25-.69.25-1.28.17-1.41-.07-.13-.27-.2-.57-.35z" />
+
+      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.97L2 22l5.25-1.38a9.86 9.86 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.13h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.11.82.83-3.04-.2-.31a8.19 8.19 0 0 1-1.26-4.36c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.83 2.42a8.19 8.19 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.25 8.23z" />
+
+    </svg>
+
+    <span class="whatsapp-fab__label">WhatsApp</span>
+
+  </a>
+
+  <!-- GSAP Animation Engine -->
+  <script defer
+    src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js">
+  </script>
+
+  <!-- GSAP ScrollTrigger -->
+  <script defer
+    src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js">
+  </script>
+
+  <!-- Main JavaScript -->
+  <script defer
+    src="{{ url_for('static', filename='1. script.js') }}">
+  </script>
+
+  <!-- Website Animations -->
+  <script defer
+    src="{{ url_for('static', filename='animations.js') }}">
+  </script>
+
+
+  {% if request.endpoint == 'home' %}
+  <script defer
+          src="{{ url_for('static', filename='design/js/hero.js') }}">
+  </script>
+  {% endif %}
+
+<script defer src="/static/design/js/navigation.js"></script>
+
+  {% if request.endpoint == 'home' %}
+  <script defer
+          src="{{ url_for('static', filename='design/js/homepage.js') }}">
+  </script>
+  {% endif %}
+  <!-- 3FoldMedia Motion Engine -->
+<script defer
+  src="{{ url_for('static', filename='design/js/motion-engine.js') }}">
+</script>
+</body>
+</html>

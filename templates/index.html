@@ -1,0 +1,620 @@
+{% extends "base.html" %}
+
+{% block title %}3FoldMedia — Creative &amp; Technology Agency in Ajman{% endblock %}
+{% block meta_description %}3FoldMedia helps ambitious brands build high-performing websites, content and marketing systems from Ajman, UAE.{% endblock %}
+
+{% block content %}
+
+<!-- ============================================================
+     HERO
+     ============================================================ -->
+<section class="cc-hero" id="chromaticHero"
+         aria-labelledby="chromaticTitle">
+
+    <div class="cc-hero__media" aria-hidden="true">
+
+        <img
+            class="cc-hero__poster"
+            src="{{ url_for('static', filename='Assets/Images/Chromatic/chromatic-hero.webp') }}"
+            alt=""
+            fetchpriority="high"
+        >
+
+        <video
+            id="chromaticVideo"
+            class="cc-hero__video"
+            muted
+            loop
+            playsinline
+            preload="none"
+            poster="{{ url_for('static', filename='Assets/Images/Chromatic/chromatic-hero.webp') }}"
+            data-src="{{ url_for('static', filename='Assets/Videos/Chromatic/chromatic-hero.mp4') }}"
+            disablepictureinpicture
+        ></video>
+
+    </div>
+
+    <div class="cc-hero__overlay"></div>
+
+    <div class="cc-container cc-hero__inner">
+
+        <div class="cc-hero__content">
+
+            <div class="cc-hero__eyebrow cc-label">
+                <span class="cc-hero__indicator"></span>
+                Independent creative &amp; technology studio
+            </div>
+
+            <h1 class="cc-hero__title cc-display"
+                id="chromaticTitle">
+
+                We don't<br>
+                follow the fold.<br>
+
+                <span class="cc-spectrum-text cc-animated-spectrum">
+                    We redefine it.
+                </span>
+
+            </h1>
+
+            <p class="cc-hero__description">
+                Strategy, creativity and technology.
+                Folded into extraordinary digital experiences
+                for ambitious brands.
+            </p>
+
+            <div class="cc-cluster cc-hero__actions">
+
+                <a class="cc-button cc-button--primary"
+                   href="{{ url_for('contact') }}">
+                    Start a project
+                    <span aria-hidden="true">&#8599;</span>
+                </a>
+
+                <a class="cc-button cc-button--outline"
+                   href="{{ url_for('work') }}">
+                    Explore our work
+                </a>
+
+            </div>
+
+            <div class="cc-hero__location cc-label">
+                Ajman, UAE / Est. 2026
+            </div>
+
+        </div>
+
+        <div class="cc-hero__bottom">
+
+            <div class="cc-hero__stats">
+
+                <div class="cc-hero__stat">
+                    <strong>09</strong>
+                    <span>Service divisions</span>
+                </div>
+
+                <div class="cc-hero__stat">
+                    <strong>03</strong>
+                    <span>Founders</span>
+                </div>
+
+                <div class="cc-hero__stat">
+                    <strong>01</strong>
+                    <span>Unified vision</span>
+                </div>
+
+            </div>
+
+            <div class="cc-hero__controls" hidden>
+
+                <button type="button"
+                        id="chromaticPlayback"
+                        class="cc-hero__control">
+                    Play
+                </button>
+
+                <button type="button"
+                        id="chromaticSound"
+                        class="cc-hero__control"
+                        aria-pressed="false">
+                    Sound off
+                </button>
+
+            </div>
+
+        </div>
+
+        <p class="cc-hero__signature cc-label">
+            The Chromatic Paradox / 001
+        </p>
+
+    </div>
+
+</section>
+
+<!-- ============================================================
+     SERVICES PREVIEW
+     ============================================================ -->
+<section class="cc-ecosystem"
+         id="services-preview"
+         aria-labelledby="ecosystemTitle">
+
+    <div class="cc-container">
+
+        <header class="cc-eco-header" data-motion="fade-up">
+
+            <div>
+                <p class="cc-label cc-eco-kicker">
+                    <span></span>
+                    02 / The creative ecosystem
+                </p>
+
+                <h2 class="cc-heading"
+                    id="ecosystemTitle">
+                    Nine disciplines.<br>
+                    Endless possibilities.
+                </h2>
+            </div>
+
+            <div class="cc-eco-intro">
+                <p>
+                    Everything your brand needs to move
+                    forward. Connected by one strategy,
+                    delivered by one integrated team.
+                </p>
+
+                <a href="{{ url_for('services') }}"
+                   class="cc-eco-textlink">
+                    Explore all services
+                    <span aria-hidden="true">&#8599;</span>
+                </a>
+            </div>
+
+        </header>
+
+        {% set divisions = [
+
+            (
+                "branding-design",
+                "Identity",
+                "Branding & Design",
+                "Create a brand that is unmistakably yours.",
+                true
+            ),
+
+            (
+                "web-development",
+                "Digital",
+                "Web Development",
+                "Digital experiences built to perform.",
+                true
+            ),
+
+            (
+                "social-media",
+                "Connection",
+                "Social Media Management",
+                "Turn attention into meaningful connections.",
+                true
+            ),
+
+            (
+                "paid-advertising",
+                "Reach",
+                "Paid Advertising",
+                "Reach the right people with the right message.",
+                true
+            ),
+
+            (
+                "video-editing",
+                "Motion",
+                "Creative & Content Production",
+                "Stories designed to make people stop and look.",
+                true
+            ),
+
+            (
+                "seo",
+                "Discovery",
+                "SEO & Organic Growth",
+                "Become easier to find and harder to ignore.",
+                true
+            ),
+
+            (
+                "lead-generation",
+                "Conversion",
+                "Lead Generation & Sales",
+                "Build a repeatable customer acquisition system.",
+                false
+            ),
+
+            (
+                "analytics",
+                "Intelligence",
+                "Analytics & Business Intelligence",
+                "Turn complex data into confident decisions.",
+                false
+            ),
+
+            (
+                "ai-automation",
+                "The future",
+                "AI & Business Automation",
+                "Build smarter workflows and more efficient businesses.",
+                true
+            )
+
+        ] %}
+
+        <ul class="cc-eco-grid">
+
+            {% for slug, category, title, description, has_image in divisions %}
+
+            <li class="cc-eco-item cc-eco-{{ slug }}">
+
+                <a class="cc-eco-card"
+                   href="{{ url_for('services') }}#{{ slug }}">
+
+                    <div class="cc-eco-card__top">
+
+                        <span class="cc-eco-card__number">
+                            {{ "%02d"|format(loop.index) }}
+                            / {{ category }}
+                        </span>
+
+                        <span class="cc-eco-card__arrow"
+                              aria-hidden="true">
+                            &#8599;
+                        </span>
+
+                    </div>
+
+                    <div class="cc-eco-card__visual"
+                         aria-hidden="true">
+
+                        {% if has_image %}
+
+                        <img
+                            src="{{ url_for('static', filename='Assets/Images/Services/' ~ slug ~ '.webp') }}"
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                        >
+
+                        {% elif slug == "lead-generation" %}
+
+                        <svg viewBox="0 0 320 200"
+                             class="cc-eco-graphic">
+
+                            <g fill="none"
+                               stroke="currentColor"
+                               stroke-width="1.5">
+
+                                <circle cx="160" cy="100" r="78"
+                                        opacity=".18"/>
+                                <circle cx="160" cy="100" r="58"
+                                        opacity=".35"/>
+                                <circle cx="160" cy="100" r="38"
+                                        opacity=".6"/>
+                                <circle cx="160" cy="100" r="18"/>
+
+                                <path d="M20 100H140"/>
+                                <path d="M280 100H180"/>
+                                <path d="M160 10V80"/>
+                                <path d="M160 190V120"/>
+
+                            </g>
+
+                            <g fill="currentColor">
+                                <circle cx="160" cy="100" r="8"/>
+                                <circle cx="70" cy="100" r="5"/>
+                                <circle cx="250" cy="100" r="5"/>
+                                <circle cx="160" cy="42" r="5"/>
+                                <circle cx="160" cy="158" r="5"/>
+                            </g>
+
+                        </svg>
+
+                        {% else %}
+
+                        <svg viewBox="0 0 320 200"
+                             class="cc-eco-graphic">
+
+                            <g fill="none"
+                               stroke="currentColor"
+                               opacity=".2">
+
+                                <path d="M30 40H290"/>
+                                <path d="M30 80H290"/>
+                                <path d="M30 120H290"/>
+                                <path d="M30 160H290"/>
+
+                            </g>
+
+                            <g fill="currentColor">
+
+                                <rect x="45" y="120"
+                                      width="30" height="45"
+                                      rx="5" opacity=".3"/>
+
+                                <rect x="95" y="90"
+                                      width="30" height="75"
+                                      rx="5" opacity=".45"/>
+
+                                <rect x="145" y="105"
+                                      width="30" height="60"
+                                      rx="5" opacity=".6"/>
+
+                                <rect x="195" y="65"
+                                      width="30" height="100"
+                                      rx="5" opacity=".8"/>
+
+                                <rect x="245" y="30"
+                                      width="30" height="135"
+                                      rx="5"/>
+
+                            </g>
+
+                            <path d="M60 100L110 70L160 85L210 45L260 10"
+                                  stroke="currentColor"
+                                  stroke-width="3"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  fill="none"/>
+
+                        </svg>
+
+                        {% endif %}
+
+                    </div>
+
+                    <div class="cc-eco-card__body">
+
+                        <h3>{{ title }}</h3>
+
+                        <p>{{ description }}</p>
+
+                        <span class="cc-eco-card__link">
+                            Explore division
+                            <span aria-hidden="true">&#8594;</span>
+                        </span>
+
+                    </div>
+
+                </a>
+
+            </li>
+
+            {% endfor %}
+
+        </ul>
+
+        <footer class="cc-eco-footer">
+
+            <p>
+                Nine specialist divisions.
+                One connected growth system.
+            </p>
+
+            <a href="{{ url_for('contact') }}"
+               class="cc-eco-cta">
+                Build your custom solution
+                <span aria-hidden="true">&#8599;</span>
+            </a>
+
+        </footer>
+
+    </div>
+
+</section>
+
+<!-- ============================================================
+     FEATURED WORK (sample concepts)
+     ============================================================ -->
+     <div id="react-portfolio-root">
+    <section class="section section--alt" id="work-preview">
+        <div class="container">
+            <div class="section__head">
+                <p class="eyebrow">Selected work</p>
+                <h2 class="section__title">Ideas made tangible.</h2>
+                <p class="section__lead">
+                    Explore our independent creative concepts.
+                    These are not commissioned client projects. Concept artwork is AI-generated; any depicted financial figures are illustrative.
+                </p>
+            </div>
+            <div class="section__foot">
+                <a class="btn btn--ghost" href="{{ url_for('work') }}">
+                    Explore our work
+                </a>
+            </div>
+        </div>
+    </section>
+</div>
+
+
+
+<!-- ============================================================
+     ABOUT TEASER
+     ============================================================ -->
+     <div id="react-identity-root">
+<section class="section" id="about-preview">
+  <div class="container about">
+    <div class="about__text reveal">
+      <p class="eyebrow">About us</p>
+      <h2 class="section__title">Small team. Joined-up thinking.</h2>
+
+      <p>
+        3FoldMedia is a digital marketing agency built around a simple idea:
+        the best results come when strategy, design and technology are
+        handled together instead of in isolation.
+      </p>
+      <p>
+        We're hands-on. You work directly with the people doing the work —
+        no layers of account management, no handoffs to a team you've never met.
+      </p>
+
+      <a class="btn btn--ghost" href="{{ url_for('about') }}">More about 3FoldMedia</a>
+    </div>
+
+    <ul class="about__values">
+      <li class="value-card reveal">
+        <span class="value-card__num" aria-hidden="true">01</span>
+        <h3>Clarity over jargon</h3>
+        <p>Plain-English proposals, fixed scopes and no hidden extras.</p>
+      </li>
+      <li class="value-card reveal">
+        <span class="value-card__num" aria-hidden="true">02</span>
+        <h3>Systems over one-offs</h3>
+        <p>We build things you can maintain and extend, not fragile campaigns.</p>
+      </li>
+      <li class="value-card reveal">
+        <span class="value-card__num" aria-hidden="true">03</span>
+        <h3>Partnership over handoffs</h3>
+        <p>You talk to the people doing the work, from kickoff to delivery.</p>
+      </li>
+      <li class="value-card reveal">
+        <span class="value-card__num" aria-hidden="true">04</span>
+        <h3>Measurement over guesswork</h3>
+        <p>Every project starts with what we'll measure and ends with what we learned.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+</div>
+
+<!-- ============================================================
+     PROCESS
+     ============================================================ -->
+<!-- ========================================
+     THE METHOD
+     ======================================== -->
+
+<section class="fm-process"
+         id="process"
+         aria-labelledby="fm-process-title">
+
+    <div class="fm-wrap">
+
+        <header data-motion="fade-up">
+
+            <p class="fm-kicker">
+                05 / The method
+            </p>
+
+            <h2 id="fm-process-title">
+                From ambition<br>
+                to <em>execution.</em>
+            </h2>
+
+            <p>
+                Five clear stages.
+                Review points at every step.
+            </p>
+
+        </header>
+
+        {% set stages = [
+            (
+                "Discover",
+                "Understand your goals, audience, competitors and constraints."
+            ),
+            (
+                "Strategy",
+                "Define deliverables, timeline, channels and metrics."
+            ),
+            (
+                "Design",
+                "Review wireframes and visuals together before building."
+            ),
+            (
+                "Build",
+                "Develop content, technology and campaigns in reviewable milestones."
+            ),
+            (
+                "Launch & Optimise",
+                "Ship, monitor performance and improve based on data."
+            )
+        ] %}
+
+        <div class="fm-steps">
+
+            {% for title, description in stages %}
+
+            <details
+                class="fm-step"
+                data-motion="fade-up"
+                {% if loop.first %}open{% endif %}
+            >
+
+                <summary>
+
+                    <span class="fm-number">
+                        0{{ loop.index }}
+                    </span>
+
+                    <span>{{ title }}</span>
+
+                    <span class="fm-plus"
+                          aria-hidden="true">
+                        +
+                    </span>
+
+                </summary>
+
+                <p>{{ description }}</p>
+
+            </details>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ========================================
+     THE NEXT FOLD
+     ======================================== -->
+
+<section class="fm-closing"
+         aria-labelledby="fm-closing-title">
+
+    <div class="fm-wrap"
+         data-motion="fade-up">
+
+        <p class="fm-kicker">
+            06 / The next fold
+        </p>
+
+        <h2 id="fm-closing-title">
+            Make your next<br>
+            <em>move count.</em>
+        </h2>
+
+        <p>
+            Tell us what you're working on.
+            We'll suggest the right next step.
+        </p>
+
+        <div class="fm-actions">
+
+            <a href="{{ url_for('contact') }}">
+                Start a project
+                <span aria-hidden="true">&#8599;</span>
+            </a>
+
+            <a href="{{ url_for('services') }}">
+                Explore our services
+                <span aria-hidden="true">&#8599;</span>
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

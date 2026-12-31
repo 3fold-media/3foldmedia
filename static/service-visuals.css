@@ -1,0 +1,68 @@
+
+.service-visual {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: 14px;
+    background: #101c30;
+    margin-bottom: 20px;
+}
+
+.service-visual img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+}
+
+.service-visual::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+        180deg,
+        transparent 65%,
+        rgba(5, 8, 14, 0.35)
+    );
+}
+
+.service-visual:hover img {
+    transform: scale(1.06);
+}
+
+.pricing-service-visual {
+    width: min(100%, 1000px);
+    aspect-ratio: 16 / 7;
+    margin: 30px auto;
+    border: 1px solid rgba(0, 200, 255, 0.18);
+    border-radius: 20px;
+    overflow: hidden;
+    background: #101c30;
+}
+
+.pricing-service-visual img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+}
+
+@media (max-width: 650px) {
+    .pricing-service-visual {
+        aspect-ratio: 16 / 10;
+        border-radius: 14px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .service-visual img {
+        transition: none;
+    }
+
+    .service-visual:hover img {
+        transform: none;
+    }
+}

@@ -1,0 +1,416 @@
+
+/* ========================================
+   3FOLDMEDIA — LIQUID GLASS NAVIGATION
+   ======================================== */
+
+.site-header {
+    position: fixed;
+    top: 16px;
+    left: 0;
+    right: 0;
+    width: 100%;
+    z-index: 1000;
+    padding: 0 24px;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    box-sizing: border-box;
+}
+
+.site-header .header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    width: 100%;
+    max-width: 1380px;
+    min-height: 76px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    box-sizing: border-box;
+
+    background: rgba(17, 17, 25, .88);
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 100px;
+
+    box-shadow:
+        0 12px 48px rgba(0, 0, 0, .24),
+        inset 0 1px 0 rgba(255, 255, 255, .08);
+
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+
+    transition:
+        background 350ms ease,
+        box-shadow 350ms ease,
+        border-color 350ms ease;
+}
+
+.site-header.cc-nav-scrolled .header__inner {
+    background: rgba(12, 12, 19, .96);
+    border-color: rgba(196, 181, 253, .22);
+    box-shadow: 0 12px 48px rgba(0, 0, 0, .35);
+}
+
+/* BRAND */
+
+.site-header .logo {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 12px;
+    text-decoration: none;
+}
+
+.site-header .logo__img {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    object-fit: contain;
+}
+
+.site-header .logo__text {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -.045em;
+    color: #f5f3ef;
+    white-space: nowrap;
+}
+
+.site-header .logo__text span {
+    color: #c4b5fd;
+    background: linear-gradient(
+        110deg,
+        #c4b5fd,
+        #854dff,
+        #5eead4
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* DESKTOP LINKS */
+
+.site-header .nav__list {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.site-header .nav__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 14px;
+    border-radius: 100px;
+    font-size: .85rem;
+    font-weight: 500;
+    color: #b5b5c0;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+        color 250ms ease,
+        background 250ms ease;
+}
+
+.site-header .nav__link::after {
+    content: none;
+}
+
+.site-header .nav__link:hover {
+    color: #f5f3ef;
+    background: rgba(255, 255, 255, .06);
+}
+
+.site-header .nav__link.is-active,
+.site-header .nav__link[aria-current="page"] {
+    color: #e2d9ff;
+    background: rgba(133, 77, 255, .13);
+}
+
+.site-header .nav__link.is-active::before {
+    content: "";
+    position: absolute;
+    bottom: 3px;
+    left: 35%;
+    width: 30%;
+    height: 2px;
+    border-radius: 100px;
+    background: linear-gradient(
+        90deg,
+        #854dff,
+        #5eead4
+    );
+}
+
+/* PROJECT BUTTON */
+
+.site-header .nav__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 12px 22px;
+    border: 1px solid transparent;
+    border-radius: 100px;
+    background: #f5f3ef;
+    color: #09090f;
+    font-weight: 600;
+    font-size: .85rem;
+    white-space: nowrap;
+    box-shadow: none;
+    transition:
+        transform 250ms ease,
+        background 250ms ease;
+}
+
+.site-header .nav__cta::after {
+    content: "↗";
+}
+
+.site-header .nav__cta:hover {
+    background: #e2d9ff;
+    color: #09090f;
+    transform: translateY(-2px);
+}
+
+/* KEYBOARD ACCESSIBILITY */
+
+.site-header a:focus-visible,
+.site-header button:focus-visible {
+    outline: 2px solid #c4b5fd;
+    outline-offset: 4px;
+}
+
+/* MOBILE MENU BUTTON */
+
+.site-header .nav-toggle {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .07);
+    border: 1px solid rgba(255, 255, 255, .14);
+    box-shadow: none;
+}
+
+.site-header .nav-toggle span {
+    background: #f5f3ef;
+}
+
+/* RESPONSIVE NAVIGATION */
+
+@media (min-width: 1101px) {
+    .site-header .nav-toggle {
+        display: none;
+    }
+
+    .site-header .nav {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+}
+
+@media (max-width: 1100px) {
+
+    .site-header {
+        top: 12px;
+        padding-inline: 16px;
+    }
+
+    .site-header .header__inner {
+        min-height: 66px;
+        padding: 10px 16px;
+        gap: 12px;
+        border-radius: 36px;
+    }
+
+    .site-header .logo__img {
+        width: 34px;
+        height: 34px;
+    }
+
+    .site-header .logo__text {
+        font-size: 1.1rem;
+    }
+
+    .site-header .nav-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .site-header .nav {
+        position: absolute;
+        top: calc(100% + 12px);
+        left: 16px;
+        right: 16px;
+        bottom: auto;
+        width: auto;
+        max-height: calc(100dvh - 110px);
+        overflow-y: auto;
+        padding: 24px;
+        box-sizing: border-box;
+        border-radius: 28px;
+        border: 1px solid rgba(255, 255, 255, .14);
+        background: rgba(15, 15, 23, .98);
+        backdrop-filter: blur(24px);
+        box-shadow: 0 24px 64px rgba(0, 0, 0, .45);
+    }
+
+    .site-header .nav__list {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        width: 100%;
+    }
+
+    .site-header .nav__list li {
+        width: 100%;
+    }
+
+    .site-header .nav__link {
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 16px;
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 1.4rem;
+        font-weight: 500;
+        border-radius: 14px;
+    }
+
+    .site-header .nav__link::after {
+        content: "↗";
+        position: static;
+        width: auto;
+        height: auto;
+        background: none;
+        font-size: 1rem;
+        color: #a1a1aa;
+        transform: none;
+        opacity: 1;
+    }
+
+    .site-header .nav__link.is-active::before {
+        content: none;
+    }
+
+    .site-header .nav__cta {
+        width: 100%;
+        box-sizing: border-box;
+        margin-top: 18px;
+        min-height: 52px;
+    }
+
+    /* Use the existing toggle's accessibility state. */
+
+    .site-header:has(
+        .nav-toggle[aria-expanded="false"]
+    ) .nav {
+        display: none;
+    }
+
+    .site-header:has(
+        .nav-toggle[aria-expanded="true"]
+    ) .nav {
+        display: flex;
+        flex-direction: column;
+        visibility: visible;
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
+        animation: cc-menu-enter 250ms ease both;
+    }
+}
+
+@keyframes cc-menu-enter {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* SMALL PHONES */
+
+@media (max-width: 380px) {
+
+    .site-header {
+        padding-inline: 10px;
+    }
+
+    .site-header .header__inner {
+        padding-inline: 12px;
+    }
+
+    .site-header .logo {
+        gap: 8px;
+    }
+
+    .site-header .logo__text {
+        font-size: 1rem;
+    }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .site-header *,
+    .site-header *::before,
+    .site-header *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+/* LIQUID GLASS REFINEMENTS */
+
+.site-header {
+    top: 12px;
+}
+
+.site-header .header__inner {
+    min-height: 64px;
+    padding-block: 8px;
+}
+
+@media (max-width: 640px) {
+
+    .site-header {
+        top: 10px;
+        padding-inline: 12px;
+    }
+
+    .site-header .header__inner {
+        min-height: 58px;
+        padding: 7px 12px;
+    }
+
+    .site-header .logo__img {
+        width: 32px;
+        height: 32px;
+    }
+
+    .site-header .nav-toggle {
+        width: 40px;
+        height: 40px;
+    }
+}

@@ -1,0 +1,100 @@
+/* CHROMATIC CINEMA — DESIGN TOKENS */
+
+:root {
+
+    /* Brand colours */
+
+    --cc-obsidian: #09090F;
+    --cc-ivory: #F5F3EF;
+    --cc-violet: #854DFF;
+    --cc-blue: #2563EB;
+    --cc-coral: #FF5470;
+    --cc-amber: #FFB547;
+    --cc-mint: #5EEAD4;
+    --cc-lavender: #C4B5FD;
+    --cc-lime: #B9FF39;
+    --cc-silver: #A1A1AA;
+
+    /* Dark surfaces */
+
+    --cc-surface: #111118;
+    --cc-surface-raised: #191922;
+    --cc-text: #F5F3EF;
+    --cc-muted: #A1A1AA;
+    --cc-border: rgba(255, 255, 255, 0.12);
+
+    /* Light surfaces */
+
+    --cc-light-bg: #F5F3EF;
+    --cc-light-text: #141419;
+    --cc-light-muted: #62626C;
+
+    /* Service accents */
+
+    --cc-branding: #FF5470;
+    --cc-web: #2563EB;
+    --cc-social: #F472B6;
+    --cc-advertising: #FF6534;
+    --cc-production: #854DFF;
+    --cc-seo: #B9FF39;
+    --cc-leads: #FFB547;
+    --cc-analytics: #5EEAD4;
+    --cc-ai: #C4B5FD;
+
+    /* Typography */
+
+    --cc-font-display: "Space Grotesk", sans-serif;
+    --cc-font-body: "Inter", sans-serif;
+    --cc-font-mono: "IBM Plex Mono", monospace;
+
+    /* Gradients */
+
+    --cc-gradient-spectrum: linear-gradient(
+        110deg,
+        #854DFF,
+        #2563EB,
+        #5EEAD4,
+        #FFB547,
+        #FF5470
+    );
+
+    --cc-gradient-primary: linear-gradient(
+        135deg,
+        #854DFF,
+        #6335DB
+    );
+
+    --cc-gradient-dark: linear-gradient(
+        145deg,
+        #09090F,
+        #171022,
+        #09090F
+    );
+
+    /* Layout */
+
+    --cc-container: 1440px;
+    --cc-gutter: clamp(20px, 5vw, 80px);
+    --cc-section-space: clamp(72px, 10vw, 160px);
+
+    /* Border radius */
+
+    --cc-radius-sm: 10px;
+    --cc-radius-md: 20px;
+    --cc-radius-lg: 32px;
+    --cc-radius-pill: 999px;
+
+    /* Glass */
+
+    --cc-glass: rgba(255, 255, 255, 0.06);
+    --cc-glass-border: rgba(255, 255, 255, 0.14);
+    --cc-glass-blur: 20px;
+
+    /* Motion */
+
+    --cc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --cc-fast: 180ms;
+    --cc-normal: 350ms;
+    --cc-slow: 700ms;
+
+}

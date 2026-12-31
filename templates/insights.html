@@ -1,0 +1,116 @@
+
+{% extends "base.html" %}
+
+{% block title %}Insights | 3FoldMedia{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='blog.css') }}">
+
+<section class="blog-hero">
+
+    <div class="blog-container">
+
+        <span class="blog-eyebrow">3FOLDMEDIA INSIGHTS</span>
+
+        <h1>
+            Ideas that move
+            <span>businesses forward.</span>
+        </h1>
+
+        <p>
+            Explore perspectives on technology, marketing,
+            design and digital growth.
+        </p>
+
+    </div>
+
+</section>
+
+<section class="blog-section">
+
+    <div class="blog-container">
+
+        {% if articles %}
+
+            <div class="blog-grid">
+
+                {% for article in articles %}
+
+                    <article class="blog-card" data-motion="fade-up">
+
+                        <a class="blog-image"
+                           href="{{ url_for('article_detail', slug=article.slug) }}"
+                           aria-label="Read {{ article.title }}">
+
+                            {% if article.image_path %}
+
+                                <img src="{{ url_for('static', filename=article.image_path) }}"
+                                     alt="{{ article.title }}"
+                                     loading="lazy">
+
+                            {% else %}
+
+                                <div class="blog-placeholder">
+                                    3FoldMedia Insights
+                                </div>
+
+                            {% endif %}
+
+                        </a>
+
+                        <div class="blog-card-body">
+
+                            <span class="blog-category">
+                                {{ article.category }}
+                            </span>
+
+                            <h2>
+                                <a href="{{ url_for('article_detail', slug=article.slug) }}">
+                                    {{ article.title }}
+                                </a>
+                            </h2>
+
+                            <p>{{ article.excerpt }}</p>
+
+                            <div class="blog-meta">
+
+                                <span>{{ article.author }}</span>
+
+                                {% if article.published_at %}
+                                    <span>{{ article.published_at[:10] }}</span>
+                                {% endif %}
+
+                            </div>
+
+                            <a class="blog-read"
+                               href="{{ url_for('article_detail', slug=article.slug) }}">
+                                Read article &rarr;
+                            </a>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="blog-empty" data-motion="fade-up">
+
+                <h2>New insights are on the way.</h2>
+
+                <p>Check back soon for our latest articles.</p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

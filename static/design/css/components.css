@@ -1,0 +1,124 @@
+/* CHROMATIC CINEMA — COMPONENTS */
+
+.cc-glass {
+
+    background: var(--cc-surface-raised);
+    border: 1px solid var(--cc-glass-border);
+    border-radius: var(--cc-radius-md);
+
+}
+
+@supports (backdrop-filter: blur(20px)) {
+
+    .cc-glass {
+
+        background: var(--cc-glass);
+        backdrop-filter: blur(var(--cc-glass-blur));
+        -webkit-backdrop-filter: blur(var(--cc-glass-blur));
+
+    }
+
+}
+
+.cc-button {
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    min-height: 52px;
+    padding: 14px 26px;
+
+    border: 1px solid transparent;
+    border-radius: var(--cc-radius-pill);
+
+    font-family: var(--cc-font-body);
+    font-size: 0.9rem;
+    font-weight: 600;
+
+    text-decoration: none;
+    cursor: pointer;
+
+    transition:
+        transform var(--cc-normal) var(--cc-ease),
+        background var(--cc-normal) var(--cc-ease),
+        border-color var(--cc-normal) var(--cc-ease);
+
+}
+
+.cc-button--primary {
+
+    background: var(--cc-ivory);
+    color: var(--cc-obsidian);
+
+}
+
+.cc-button--outline {
+
+    background: transparent;
+    color: var(--cc-text);
+    border-color: var(--cc-border);
+
+}
+
+.cc-button--accent {
+
+    background: #6335DB;
+    color: #ffffff;
+
+}
+
+.cc-button:focus-visible {
+
+    outline: 3px solid var(--cc-lavender);
+    outline-offset: 5px;
+
+}
+
+@media (hover: hover) {
+
+    .cc-button:hover {
+
+        transform: translateY(-3px);
+
+    }
+
+    .cc-button--primary:hover {
+
+        background: var(--cc-lavender);
+
+    }
+
+    .cc-button--outline:hover {
+
+        border-color: var(--cc-lavender);
+
+    }
+
+}
+
+.cc-card {
+
+    position: relative;
+    min-width: 0;
+    padding: clamp(24px, 4vw, 48px);
+    border: 1px solid var(--cc-border);
+    border-radius: var(--cc-radius-lg);
+    background: var(--cc-surface);
+    color: var(--cc-text);
+
+}
+
+.cc-pill {
+
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border: 1px solid var(--cc-border);
+    border-radius: var(--cc-radius-pill);
+    font-family: var(--cc-font-mono);
+    font-size: 0.75rem;
+
+}

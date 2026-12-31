@@ -1,0 +1,212 @@
+
+/* =========================================
+   3FOLDMEDIA HOMEPAGE FINISHING SYSTEM
+   ========================================= */
+
+.fm-process,
+.fm-closing {
+    padding: clamp(72px, 10vw, 150px) 0;
+    overflow: hidden;
+    scroll-margin-top: 100px;
+}
+
+.fm-process {
+    background: #111118;
+    color: #f5f3ef;
+}
+
+.fm-wrap {
+    width: min(1440px, 100%);
+    margin: auto;
+    padding-inline: clamp(20px, 5vw, 80px);
+}
+
+.fm-kicker {
+    font: 500 0.75rem/1.5 "IBM Plex Mono", monospace;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #c4b5fd;
+}
+
+.fm-process h2,
+.fm-closing h2 {
+    font: 600 clamp(2.7rem, 7vw, 7rem)/1.02
+        "Space Grotesk", sans-serif;
+
+    letter-spacing: -0.06em;
+    margin: 24px 0;
+    color: inherit;
+}
+
+.fm-process h2 em,
+.fm-closing h2 em {
+    font-style: normal;
+    color: #c4b5fd;
+}
+
+.fm-process header > p:last-child,
+.fm-closing .fm-wrap > p:not(.fm-kicker) {
+    color: #d4d4d8;
+    font-size: clamp(1rem, 2vw, 1.3rem);
+    max-width: 48rem;
+}
+
+/* =========================================
+   INTERACTIVE PROCESS
+   ========================================= */
+
+.fm-steps {
+    margin-top: 48px;
+    border-top: 1px solid #ffffff30;
+}
+
+.fm-step {
+    border-bottom: 1px solid #ffffff30;
+}
+
+.fm-step summary {
+    cursor: pointer;
+    list-style: none;
+
+    display: grid;
+    grid-template-columns: 3rem 1fr 2rem;
+    align-items: center;
+    gap: 16px;
+
+    padding: 24px 0;
+
+    font: 600 clamp(1.25rem, 3vw, 2.5rem)/1.2
+        "Space Grotesk", sans-serif;
+}
+
+.fm-step summary::-webkit-details-marker {
+    display: none;
+}
+
+.fm-number {
+    color: #c4b5fd;
+    font: 500 0.85rem "IBM Plex Mono", monospace;
+}
+
+.fm-plus {
+    color: #c4b5fd;
+    text-align: center;
+    transition: transform 200ms ease;
+}
+
+.fm-step[open] .fm-plus {
+    transform: rotate(45deg);
+}
+
+.fm-step p {
+    margin: 0 0 24px;
+    padding-left: 4rem;
+    color: #d4d4d8;
+    max-width: 48rem;
+}
+
+/* =========================================
+   CLOSING SECTION
+   ========================================= */
+
+.fm-closing {
+    background:
+        radial-gradient(
+            ellipse at 85% 15%,
+            #5937a0 0%,
+            transparent 60%
+        ),
+        #151022;
+
+    color: #f5f3ef;
+}
+
+.fm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 32px;
+}
+
+.fm-actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 24px;
+    min-height: 52px;
+    padding: 14px 24px;
+
+    border: 1px solid #ffffff60;
+    border-radius: 999px;
+
+    color: #ffffff;
+    text-decoration: none;
+
+    transition:
+        background 200ms ease,
+        border-color 200ms ease;
+}
+
+.fm-actions a:first-child {
+    background: #f5f3ef;
+    color: #141419;
+}
+
+.fm-actions a:hover {
+    border-color: #c4b5fd;
+}
+
+.fm-step summary:focus-visible,
+.fm-actions a:focus-visible {
+    outline: 2px solid #c4b5fd;
+    outline-offset: 5px;
+}
+
+/* =========================================
+   SHARED LAYOUT CORRECTIONS
+   ========================================= */
+
+#work-preview,
+#about-preview,
+#services-preview {
+    scroll-margin-top: 100px;
+}
+
+footer {
+    padding-bottom: max(
+        90px,
+        env(safe-area-inset-bottom)
+    );
+}
+
+/* =========================================
+   MOBILE
+   ========================================= */
+
+@media (max-width: 640px) {
+    .fm-step summary {
+        grid-template-columns: 2rem 1fr 1.5rem;
+        gap: 10px;
+    }
+
+    .fm-step p {
+        padding-left: 2.625rem;
+    }
+
+    .fm-actions a {
+        width: 100%;
+    }
+}
+
+/* =========================================
+   ACCESSIBILITY
+   ========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .fm-step *,
+    .fm-actions * {
+        transition: none !important;
+        animation: none !important;
+    }
+}

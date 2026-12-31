@@ -1,0 +1,42 @@
+/* CHROMATIC CINEMA — RESPONSIVE */
+
+@media (max-width: 1024px) {
+
+    .cc-span-8,
+    .cc-span-4,
+    .cc-span-3 {
+
+        grid-column: span 6;
+
+    }
+
+}
+
+@media (max-width: 640px) {
+
+    .cc-grid {
+
+        grid-template-columns: minmax(0, 1fr);
+
+    }
+
+    .cc-grid > * {
+
+        grid-column: 1 / -1;
+        min-width: 0;
+
+    }
+
+    .cc-display {
+
+        font-size: clamp(2.75rem, 11vw, 4.5rem);
+
+    }
+
+    .cc-card {
+
+        border-radius: var(--cc-radius-md);
+
+    }
+
+}

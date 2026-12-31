@@ -1,0 +1,255 @@
+
+{% extends "base.html" %}
+
+{% block title %}Our Services — 3FoldMedia{% endblock %}
+
+{% block meta_description %}Explore digital marketing, web development, branding, creative production, lead generation, analytics and AI automation services from 3FoldMedia in Ajman, UAE.{% endblock %}
+
+{% block content %}
+
+{% set services = [
+  {
+    "slug": "branding-design",
+    "title": "Branding & Design",
+    "contact": "Branding and Graphic Design",
+    "icon": "01",
+    "description": "Build a distinctive brand identity that communicates your value and earns recognition.",
+    "items": [
+      "Brand strategy and positioning",
+      "Logo design and visual identity",
+      "Brand guidelines",
+      "Graphic design",
+      "Marketing collateral",
+      "Brand messaging"
+    ]
+  },
+  {
+    "slug": "web-development",
+    "title": "Web Development",
+    "contact": "Web Development",
+    "icon": "02",
+    "description": "Modern digital experiences designed around your business objectives and customer journey.",
+    "items": [
+      "Business and corporate websites",
+      "Landing page development",
+      "E-commerce websites",
+      "Content management systems",
+      "Custom web applications",
+      "Website maintenance and optimization"
+    ]
+  },
+  {
+    "slug": "social-media",
+    "title": "Social Media Management",
+    "contact": "Social Media Management",
+    "icon": "03",
+    "description": "Build meaningful relationships with your audience through consistent, strategic social media activity.",
+    "items": [
+      "Social media strategy",
+      "Content calendars",
+      "Account management",
+      "Content publishing and scheduling",
+      "Community management",
+      "Social media performance reporting"
+    ]
+  },
+  {
+    "slug": "paid-advertising",
+    "title": "Paid Advertising",
+    "contact": "Paid Advertising",
+    "icon": "04",
+    "description": "Reach relevant audiences through targeted advertising campaigns focused on measurable results.",
+    "items": [
+      "Meta advertising",
+      "Google Ads",
+      "TikTok advertising",
+      "LinkedIn advertising",
+      "Retargeting campaigns",
+      "Campaign testing and optimization"
+    ]
+  },
+  {
+    "slug": "video-editing",
+    "title": "Creative & Content Production",
+    "contact": "Video Editing and Content Creation",
+    "icon": "05",
+    "description": "Create compelling visual and written content that captures attention and communicates your message.",
+    "items": [
+      "Video editing and post-production",
+      "Short-form video content",
+      "AI-assisted content production",
+      "Advertising creatives",
+      "Motion graphics",
+      "Copywriting and storytelling"
+    ]
+  },
+  {
+    "slug": "seo",
+    "title": "SEO & Organic Growth",
+    "contact": "SEO",
+    "icon": "06",
+    "description": "Improve your digital visibility and attract relevant organic traffic through structured search optimization.",
+    "items": [
+      "Technical SEO",
+      "On-page optimization",
+      "Local SEO",
+      "Keyword research",
+      "Content optimization",
+      "SEO audits and reporting"
+    ]
+  },
+  {
+    "slug": "lead-generation",
+    "title": "Lead Generation & Sales",
+    "contact": "Lead Generation and Sales",
+    "icon": "07",
+    "description": "Connect marketing activity with sales opportunities through structured customer acquisition systems.",
+    "items": [
+      "Lead generation campaigns",
+      "Sales funnel development",
+      "CRM implementation",
+      "Email marketing",
+      "Lead qualification workflows",
+      "Conversion rate optimization"
+    ]
+  },
+  {
+    "slug": "analytics",
+    "title": "Analytics & Business Intelligence",
+    "contact": "Analytics and Business Intelligence",
+    "icon": "08",
+    "description": "Turn business and marketing data into actionable insights for better decision-making.",
+    "items": [
+      "Performance dashboards",
+      "Conversion tracking",
+      "Website analytics",
+      "Campaign performance reporting",
+      "Customer insights",
+      "Business intelligence reporting"
+    ]
+  },
+  {
+    "slug": "ai-automation",
+    "title": "AI & Business Automation",
+    "contact": "AI Automation",
+    "icon": "09",
+    "description": "Reduce repetitive work and improve operational efficiency through intelligent digital systems.",
+    "items": [
+      "AI-powered chatbots",
+      "Workflow automation",
+      "AI agent integration",
+      "API integrations",
+      "Business process automation",
+      "Automated lead management"
+    ]
+  }
+] %}
+
+<section class="page-hero">
+  <div class="container page-hero__inner">
+
+    <p class="eyebrow reveal">Our expertise</p>
+
+    <h1 class="page-hero__title" data-motion="fade-up">
+      Everything your business<br class="hide-mobile">
+      <span class="grad-text">needs to grow.</span>
+    </h1>
+
+    <p class="page-hero__lead" data-motion="fade-up">
+      Nine specialized service divisions combining strategy,
+      creativity and technology to help businesses build,
+      grow and operate more effectively.
+    </p>
+
+    <a class="btn btn--primary btn--lg"
+       href="{{ url_for('contact') }}">
+      Request a custom quotation
+    </a>
+
+  </div>
+</section>
+
+<section class="section" id="services">
+  <div class="container">
+
+    <header class="section__head" data-motion="fade-up">
+      <p class="eyebrow">What we do</p>
+      <h2 class="section__title">
+        Our service divisions
+      </h2>
+      <p class="section__lead">
+        Explore our capabilities and discover solutions
+        tailored to your business.
+      </p>
+    </header>
+
+    <div class="division-grid">
+
+      {% for service in services %}
+
+      <article class="division-card"
+               id="{{ service.slug }}" data-motion="fade-up">
+
+        <span class="division-card__number">
+          {{ service.icon }}
+        </span>
+
+        <h2 class="division-card__title">
+          {{ service.title }}
+        </h2>
+
+        <p class="division-card__description">
+          {{ service.description }}
+        </p>
+
+        <ul class="division-card__list">
+          {% for item in service["items"] %}
+          <li>{{ item }}</li>
+          {% endfor %}
+        </ul>
+
+        <a class="btn btn--ghost btn--block division-card__cta"
+           href="{{ url_for('contact', service=service.contact) }}">
+          Request a quote
+        </a>
+
+      </article>
+
+      {% endfor %}
+
+    </div>
+
+    <div class="custom-quote" data-motion="fade-up">
+
+      <div class="custom-quote__text">
+
+        <h2 class="custom-quote__title">
+          Every business is different.
+        </h2>
+
+        <p>
+          Our solutions are tailored to your objectives,
+          requirements, business size and project scope.
+          Tell us what you need and we will prepare
+          a customized proposal.
+        </p>
+
+        <p>
+          Advertising spend, hosting, domains, software
+          and third-party costs are confirmed separately
+          unless included in your quotation.
+        </p>
+
+      </div>
+
+      <a class="btn btn--primary btn--lg"
+         href="{{ url_for('contact', service='Custom quotation') }}">
+        Request a custom quotation
+      </a>
+
+    </div>
+
+  </div>
+</section>
+
+{% endblock %}

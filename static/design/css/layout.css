@@ -1,0 +1,68 @@
+/* CHROMATIC CINEMA — LAYOUT */
+
+.cc-container {
+
+    width: 100%;
+    max-width: var(--cc-container);
+    padding-inline: var(--cc-gutter);
+    margin-inline: auto;
+    box-sizing: border-box;
+
+}
+
+.cc-section {
+
+    position: relative;
+    padding-block: var(--cc-section-space);
+
+}
+
+.cc-section--dark {
+
+    background: var(--cc-obsidian);
+    color: var(--cc-text);
+
+}
+
+.cc-section--light {
+
+    background: var(--cc-light-bg);
+    color: var(--cc-light-text);
+
+    --cc-text: #141419;
+    --cc-muted: #62626C;
+    --cc-border: rgba(20, 20, 25, 0.16);
+    --cc-surface: #FFFFFF;
+
+}
+
+.cc-grid {
+
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: clamp(16px, 2vw, 32px);
+
+}
+
+.cc-span-12 { grid-column: span 12; }
+.cc-span-8  { grid-column: span 8; }
+.cc-span-6  { grid-column: span 6; }
+.cc-span-4  { grid-column: span 4; }
+.cc-span-3  { grid-column: span 3; }
+
+.cc-stack {
+
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+
+}
+
+.cc-cluster {
+
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+
+}

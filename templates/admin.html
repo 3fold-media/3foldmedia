@@ -1,0 +1,231 @@
+
+{% extends "admin_base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block page_title %}Business Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="overview-welcome">
+
+    <p class="overview-eyebrow">BUSINESS OVERVIEW</p>
+
+    <h1>
+        Welcome back, {{ session.get('user_name') or 'Founder' }}
+    </h1>
+
+    <p>
+        Monitor your agency's performance and manage
+        your business from one central workspace.
+    </p>
+
+</section>
+
+
+<section class="overview-grid" aria-label="Business statistics">
+
+    {% set metrics = [
+        ('Total Enquiries', stats.total_enquiries, 'cyan'),
+        ('New Leads', stats.new_leads, 'blue'),
+        ('Pending Leads', stats.pending_leads, 'amber'),
+        ('Converted Leads', stats.converted_leads, 'green'),
+        ('Published Projects', stats.published_projects, 'purple'),
+        ('Published Articles', stats.published_articles, 'pink'),
+        ('Conversion Rate', stats.conversion_rate ~ '%', 'green')
+    ] %}
+
+    {% for label, value, color in metrics %}
+
+    <article class="overview-stat">
+
+        <span class="overview-dot {{ color }}"></span>
+
+        <span class="overview-stat-label">
+            {{ label }}
+        </span>
+
+        <strong>{{ value }}</strong>
+
+    </article>
+
+    {% endfor %}
+
+</section>
+
+
+<section class="overview-section">
+
+    <div class="overview-section-heading">
+
+        <h2>Quick actions</h2>
+
+        <p>Manage your business operations.</p>
+
+    </div>
+
+    <div class="overview-actions">
+
+        <a class="overview-action"
+           href="{{ url_for('admin_crm') }}">
+
+            <span class="overview-action-icon">01</span>
+
+            <h3>CRM</h3>
+
+            <p>Manage enquiries and track potential customers.</p>
+
+            <span class="overview-action-link">
+                Open CRM &rarr;
+            </span>
+
+        </a>
+
+        <a class="overview-action"
+           href="{{ url_for('admin_portfolio') }}">
+
+            <span class="overview-action-icon">02</span>
+
+            <h3>Portfolio</h3>
+
+            <p>Manage projects and showcase your agency's work.</p>
+
+            <span class="overview-action-link">
+                Manage projects &rarr;
+            </span>
+
+        </a>
+
+        <a class="overview-action"
+           href="{{ url_for('admin_blog') }}">
+
+            <span class="overview-action-icon">03</span>
+
+            <h3>Blog</h3>
+
+            <p>Create articles and publish agency insights.</p>
+
+            <span class="overview-action-link">
+                Manage articles &rarr;
+            </span>
+
+        </a>
+
+        <a class="overview-action"
+           href="{{ url_for('admin_pricing') }}">
+
+            <span class="overview-action-icon">04</span>
+
+            <h3>Pricing</h3>
+
+            <p>Manage private service reference prices.</p>
+
+            <span class="overview-action-link">
+                Manage pricing &rarr;
+            </span>
+
+        </a>
+
+    </div>
+
+</section>
+
+
+<section class="overview-section">
+
+    <div class="overview-section-heading overview-heading-row">
+
+        <div>
+
+            <h2>Recent enquiries</h2>
+
+            <p>Your five most recent incoming enquiries.</p>
+
+        </div>
+
+        <a class="btn btn--ghost"
+           href="{{ url_for('admin_crm') }}">
+            View all enquiries
+        </a>
+
+    </div>
+
+    <div class="overview-table-card">
+
+        {% if recent_enquiries %}
+
+        <div class="table-wrap">
+
+            <table class="table">
+
+                <thead>
+
+                    <tr>
+                        <th scope="col">Name</th>
+                        <th scope="col">Service</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Date</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for enquiry in recent_enquiries %}
+
+                    <tr>
+
+                        <td>{{ enquiry.name }}</td>
+
+                        <td>{{ enquiry.service or 'Not specified' }}</td>
+
+                        <td>
+
+                            <span class="overview-status
+                                {{ enquiry.status | lower }}">
+
+                                {{ enquiry.status }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+                            {{ (enquiry.created_at | string)[:10] }}
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="overview-empty">
+
+            <h3>No enquiries yet</h3>
+
+            <p>
+                New enquiries submitted through your website
+                will appear here automatically.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

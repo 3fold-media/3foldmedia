@@ -1,0 +1,162 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Portfolio Management | 3FoldMedia{% endblock %}
+
+{% block page_title %}Portfolio{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='portfolio.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="cms-module">
+    <div class="container">
+
+<div class="page-heading">
+            <div>
+                <p class="eyebrow">CONTENT MANAGEMENT</p>
+                <h1>Portfolio management</h1>
+                <p class="muted">
+                    Manage your agency's projects and case studies.
+                </p>
+            </div>
+
+            <a class="btn primary"
+               href="{{ url_for('add_project') }}">
+                + Add project
+            </a>
+        </div>
+
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+            <div class="notice {{ category }}" role="status">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        <div class="stats">
+            <div class="stat">
+                <span>Total projects</span>
+                <strong>{{ projects | length }}</strong>
+            </div>
+
+            <div class="stat">
+                <span>Published</span>
+                <strong>
+                    {{ projects | selectattr('published', 'equalto', 1) | list | length }}
+                </strong>
+            </div>
+
+            <div class="stat">
+                <span>Drafts</span>
+                <strong>
+                    {{ projects | selectattr('published', 'equalto', 0) | list | length }}
+                </strong>
+            </div>
+        </div>
+
+        {% if projects %}
+
+            <div class="project-grid">
+
+                {% for project in projects %}
+
+                    <article class="project-card">
+
+                        {% if project.image_path %}
+                            <img class="project-image"
+                                 src="{{ url_for('static', filename=project.image_path) }}"
+                                 alt="{{ project.title }}"
+                                 loading="lazy">
+                        {% else %}
+                            <div class="image-placeholder">
+                                3FoldMedia
+                            </div>
+                        {% endif %}
+
+                        <div class="project-body">
+
+                            <div class="project-labels">
+
+                                {% if project.published %}
+                                    <span class="status published">
+                                        Published
+                                    </span>
+                                {% else %}
+                                    <span class="status draft">
+                                        Draft
+                                    </span>
+                                {% endif %}
+
+                                {% if project.featured %}
+                                    <span class="status featured">
+                                        Featured
+                                    </span>
+                                {% endif %}
+
+                            </div>
+
+                            <p class="category">
+                                {{ project.category }}
+                            </p>
+
+                            <h2>{{ project.title }}</h2>
+
+                            <p class="description">
+                                {{ project.description | truncate(150) }}
+                            </p>
+
+                            <div class="project-actions">
+
+                                <a class="btn secondary"
+                                   href="{{ url_for('edit_project', project_id=project.id) }}">
+                                    Edit
+                                </a>
+
+                                <form method="POST"
+                                      action="{{ url_for('delete_project', project_id=project.id) }}"
+                                      onsubmit="return confirm('Permanently delete this project?');">
+
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token() }}">
+
+                                    <button type="submit"
+                                            class="btn danger">
+                                        Delete
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <h2>No projects yet</h2>
+                <p>
+                    Add your first project to start building
+                    your agency's portfolio.
+                </p>
+
+                <a class="btn primary"
+                   href="{{ url_for('add_project') }}">
+                    Create first project
+                </a>
+            </div>
+
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}

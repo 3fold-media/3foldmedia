@@ -1,0 +1,69 @@
+/* CHROMATIC CINEMA — MOTION */
+
+@keyframes cc-float {
+
+    0%, 100% {
+
+        transform: translateY(0);
+
+    }
+
+    50% {
+
+        transform: translateY(-12px);
+
+    }
+
+}
+
+@keyframes cc-spectrum {
+
+    0%, 100% {
+
+        background-position: 0% 50%;
+
+    }
+
+    50% {
+
+        background-position: 100% 50%;
+
+    }
+
+}
+
+.cc-float {
+
+    animation: cc-float 7s ease-in-out infinite;
+
+}
+
+.cc-animated-spectrum {
+
+    background-size: 200% 200%;
+    animation: cc-spectrum 9s ease infinite;
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .cc-float,
+    .cc-animated-spectrum {
+
+        animation: none;
+
+    }
+
+    .cc-button {
+
+        transition: none;
+
+    }
+
+    .cc-button:hover {
+
+        transform: none;
+
+    }
+
+}
