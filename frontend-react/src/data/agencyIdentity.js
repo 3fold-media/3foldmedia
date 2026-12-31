@@ -1,7 +1,7 @@
 export const agencyIdentity = {
   eyebrow: '04 / The Human Equation',
   established: 'EST. 2026',
-  location: 'Ajman, United Arab Emirates',
+  location: 'United Arab Emirates',
 
   headline: [
     'Three minds.',

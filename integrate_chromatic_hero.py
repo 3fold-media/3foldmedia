@@ -124,7 +124,7 @@ hero = """
             </div>
 
             <div class="cc-hero__location cc-label">
-                Ajman, UAE / Est. 2026
+                UAE / Est. 2026
             </div>
 
         </div>
