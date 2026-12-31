@@ -3,33 +3,9 @@ import { createRoot } from 'react-dom/client'
 
 import './index.css'
 
-import EditorialGallery from './components/portfolio/EditorialGallery'
 import AgencyIdentity from './components/identity/AgencyIdentity'
 
-import {
-  portfolioContent,
-  portfolioProjects,
-} from './data/portfolio'
-
 import { agencyIdentity } from './data/agencyIdentity'
-
-// Editorial portfolio gallery
-
-const portfolioRoot = document.getElementById(
-  'react-portfolio-root'
-)
-
-if (portfolioRoot) {
-  createRoot(portfolioRoot).render(
-    <StrictMode>
-      <EditorialGallery
-        content={portfolioContent}
-        projects={portfolioProjects}
-        sectionId="work-preview"
-      />
-    </StrictMode>
-  )
-}
 
 // Agency identity section
 

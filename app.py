@@ -9,7 +9,7 @@ from asset_versioning import register_asset_versioning
 from vite_integration import register_vite
 from seo_content import SERVICE_SEO
 from services_data import SERVICES, SERVICES_BY_SLUG, SCENES
-from work_data import CONCEPTS
+from work_data import CONCEPTS, SELECTED
 from pathlib import Path
 from functools import wraps
 from datetime import timedelta
@@ -103,7 +103,11 @@ def login_required(function):
 @app.route("/")
 def home():
 
-    return render_template("index.html", scenes=SCENES)
+    return render_template(
+        "index.html",
+        scenes=SCENES,
+        selected=SELECTED
+    )
 
 
 @app.route("/services")

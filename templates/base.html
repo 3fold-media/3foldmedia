@@ -107,6 +107,8 @@
   {% if request.endpoint == 'home' %}
   <link rel="stylesheet"
         href="{{ url_for('static', filename='design/css/homepage.css') }}">
+  <link rel="stylesheet"
+        href="{{ url_for('static', filename='design/css/selected-work.css') }}">
   {% endif %}
   {% if request.endpoint == 'home' %}
     {{ vite_assets() }}
@@ -460,6 +462,9 @@
   {% if request.endpoint == 'home' %}
   <script defer
           src="{{ url_for('static', filename='design/js/homepage.js') }}">
+  </script>
+  <script defer
+          src="{{ url_for('static', filename='design/js/selected-work.js') }}">
   </script>
   {% endif %}
   {% if request.endpoint in ['home', 'services', 'service_detail'] %}

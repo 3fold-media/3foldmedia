@@ -12,7 +12,7 @@
 /* ---------- sections ---------- */
 
 body .cc-ecosystem,
-body .eg-gallery,
+body .sw,
 body .ai-section,
 body .fm-process,
 body .fm-closing,
@@ -37,7 +37,7 @@ body .work-hero .work-container > :last-child {
 /* ---------- headings ---------- */
 
 body .cc-eco-header,
-body .eg-gallery .eg-header,
+body .sw .sw-head,
 body main .section__head {
     margin-bottom: var(--sp-block);
 }
@@ -91,15 +91,6 @@ body .cc-eco-grid {
 
 body .cc-eco-footer {
     padding-block: var(--sp-block) 0;
-}
-
-body .eg-gallery .eg-footer {
-    margin-top: var(--sp-block);
-    padding-block: calc(var(--sp-block) * .8) 0;
-}
-
-body .eg-gallery .eg-grid {
-    row-gap: var(--sp-block);
 }
 
 body .ai-section .ai-main-grid {

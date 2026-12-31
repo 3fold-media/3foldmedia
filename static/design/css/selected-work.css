@@ -1,0 +1,234 @@
+/* Home page, "Selected work": brand slides that drift sideways.
+   Without JavaScript the strip is a normal sideways scroller. */
+
+.sw {
+    --slide: min(80vw, 430px);
+    position: relative;
+    overflow: hidden;
+    background: rgb(56, 40, 2);
+    color: #f5f3ef;
+}
+
+.sw-kicker {
+    margin: 0;
+    color: inherit;
+    opacity: .8;
+}
+
+.sw-head h2 {
+    margin: 0;
+    color: inherit;
+}
+
+.sw-strip {
+    display: flex;
+    overflow-x: auto;
+    padding-left: 20px;
+    outline-offset: -4px;
+    cursor: grab;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.sw-slide {
+    flex: none;
+    width: var(--slide);
+    padding-right: clamp(12px, 1.6vw, 22px);
+}
+
+.sw-strip.is-live {
+    overflow: hidden;
+    padding-left: 0;
+    touch-action: pan-y;
+}
+
+.sw-strip.is-live .sw-slide {
+    margin-right: calc(var(--slide) * -1);
+    will-change: transform;
+}
+
+.sw-strip.is-held {
+    cursor: grabbing;
+}
+
+.sw-panel {
+    position: relative;
+    display: grid;
+    grid-template-rows: 350px auto;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 28px;
+    background: var(--panel);
+    color: var(--ink);
+}
+
+.sw-picture {
+    position: relative;
+    overflow: hidden;
+}
+
+.sw-picture img {
+    position: absolute;
+    inset: 0 -7%;
+    width: 114%;
+    max-width: none;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--focus);
+    pointer-events: none;
+}
+
+.sw-text {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 128px;
+    padding: 20px 22px 22px;
+}
+
+.sw-text h3 {
+    margin: 0;
+    color: inherit;
+    font: 700 clamp(2.1rem, 4.6vw, 4rem)/1 "Space Grotesk", sans-serif;
+    letter-spacing: -.035em;
+}
+
+.sw-text p {
+    max-width: 34ch;
+    margin: 0;
+    color: inherit;
+    line-height: 1.5;
+}
+
+.sw-text a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.sw-text a span {
+    display: inline-block;
+}
+
+/* the whole slide opens the project */
+.sw-text a::after {
+    content: "";
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+}
+
+.sw-text a:focus-visible {
+    outline: none;
+}
+
+.sw-text a:focus-visible::after {
+    outline: 3px solid currentColor;
+    outline-offset: -8px;
+    border-radius: 28px;
+}
+
+.sw-post,
+.sw-insta {
+    position: absolute;
+    z-index: 2;
+    height: auto;
+    pointer-events: none;
+}
+
+.sw-post {
+    top: 232px;
+    right: 16px;
+    width: 31%;
+    border-radius: 14px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, .45);
+    transform: rotate(4deg);
+}
+
+.sw-insta {
+    top: 158px;
+    left: 16px;
+    width: 90px;
+    border-radius: 14px;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, .45);
+    transform: rotate(-4deg);
+}
+
+.sw-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.sw-name {
+    flex: 1;
+    font: 500 1.06rem/1.4 "Space Grotesk", sans-serif;
+}
+
+.sw-bar button {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, .34);
+    border-radius: 50%;
+    background: rgba(0, 0, 0, .2);
+    color: #fff;
+    cursor: pointer;
+}
+
+.sw-bar button[hidden] {
+    display: none;
+}
+
+.sw-bar button:focus-visible,
+.sw-strip:focus-visible {
+    outline: 3px solid #fff;
+}
+
+@media (min-width: 800px) {
+    .sw {
+        --slide: min(68vw, 940px);
+    }
+
+    .sw-strip {
+        height: min(480px, 42vw);
+    }
+
+    .sw-panel {
+        grid-template: minmax(0, 1fr) / minmax(0, 1fr) 54%;
+    }
+
+    .sw-picture {
+        order: 2;
+    }
+
+    .sw-text {
+        justify-content: center;
+        gap: 14px;
+        padding: 0 34px;
+        font-size: 1.1rem;
+    }
+
+    .sw-text p {
+        max-width: min(28ch, 86%);
+    }
+
+    .sw-post {
+        top: auto;
+        right: auto;
+        bottom: 24px;
+        left: 41%;
+        width: 15%;
+    }
+
+    .sw-insta {
+        top: auto;
+        right: 3%;
+        bottom: 22px;
+        left: auto;
+        width: 16%;
+        border-radius: 22px;
+    }
+}
