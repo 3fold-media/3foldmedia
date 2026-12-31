@@ -274,3 +274,88 @@
     line-height: 1.7;
     opacity: .75;
 }
+
+/* Swipe a picture from right to left and its reel plays (design/js/work-reels.js) */
+.work-strip {
+    display: flex;
+    height: 100%;
+    overflow: auto hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+}
+
+.work-strip::-webkit-scrollbar {
+    display: none;
+}
+
+.work-strip > * {
+    flex: 0 0 100%;
+    min-width: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+}
+
+.work-reel {
+    position: relative;
+    height: 100%;
+    background: #05060c;
+}
+
+.work-reel video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    cursor: pointer;
+}
+
+.work-card--concept .work-image {
+    transition: aspect-ratio .45s cubic-bezier(.2, .7, .2, 1);
+}
+
+.work-play {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin: 12px 0 4px;
+    padding: 0 18px 0 14px;
+    border: 1px solid rgba(255, 255, 255, .22);
+    border-radius: 99px;
+    background: rgba(42, 144, 255, .16);
+    color: #fff;
+    font: 600 14px/1 Inter, sans-serif;
+    cursor: pointer;
+}
+
+.work-reel.is-silent::after {
+    content: "Tap for sound";
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    padding: 12px 18px;
+    border-radius: 99px;
+    background: rgba(9, 9, 15, .8);
+    color: #fff;
+    font: 600 14px/1 Inter, sans-serif;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.work-play:focus-visible {
+    outline: 3px solid #2a90ff;
+    outline-offset: 3px;
+}
+
+.is-reel .work-featured {
+    opacity: 0;
+}
+
+@media (max-width: 700px) {
+    /* the reel gets its full height on a phone */
+    .work-card--concept .is-reel.work-image {
+        aspect-ratio: 9 / 16;
+    }
+}

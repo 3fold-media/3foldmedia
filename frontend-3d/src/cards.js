@@ -39,6 +39,7 @@ export function renderer() {
   const p = new THREE.PMREMGenerator(R); env = p.fromScene(s, .012).texture; p.dispose();
   return R;
 }
+export const studio = () => { renderer(); return env; };
 async function bytes(name) {
   if (PACKS) return Uint8Array.from(atob(PACKS[name]), c => c.charCodeAt(0)).buffer;
   const r = await fetch(`${BASE}${name}.bin?v=${V}`); if (!r.ok) throw new Error(r.status); return r.arrayBuffer();

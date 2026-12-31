@@ -52,7 +52,7 @@ function shardGeometry() {
 const f1 = x => x.toFixed(5), planes = CUT.map((p, i) => `t(vec3(${p.slice(0, 3).map(f1)}),${f1(p[3])},${i}.);` + (p[2] > .001 ? `t(vec3(${f1(p[0])},${f1(p[1])},${f1(-p[2])}),${f1(p[3])},-9.);` : "")).join("\n");
 const TRACE = PLANES.filter(p => !p[4] || p[4] === 1 || p[4] === 2 || p[4] === 5), NT = TRACE.length;
 /* the light of the opening: its own glass picture wrapped round the room, plus white studio strips */
-const LIGHT = `${NOISE}uniform sampler2D orb;
+export const LIGHT = `${NOISE}uniform sampler2D orb;
 vec3 env(vec3 d){vec2 q=d.xy*.455;if(d.z<0.)q=vec2(-q.x,q.y)*.92;vec3 c=pow(texture2D(orb,q+.5).rgb,vec3(2.7))*1.35;return c+vec3(1.,.95,1.)*(2.6*box(d,vec3(-.45,.78,.5),.93,.965)+1.6*box(d,vec3(.8,.3,.55),.955,.98)+1.3*strip(d,vec3(.55,.75,-.12),.02,.05)*box(d,vec3(-.3,.3,1.),.2,.7));}
 vec3 split(vec3 d,vec3 a){return vec3(env(normalize(d+a)).r,env(d).g,env(normalize(d-a)).b);}`;
 /* a real cut stone: the ray goes in, bounces off the back facets and comes out in colours */
@@ -126,9 +126,9 @@ const chipF = `precision highp float;varying vec3 vP,vI;uniform vec3 eye;uniform
  float a=n3(vI*5.),b=n3(vI*13.);n=normalize(n+(vec3(a,b,n3(vI*9.+4.))-.5)*.55);float d=max(dot(n,normalize(vec3(-.55,.75,.6))),0.);vec3 r=reflect(v,n);
  vec3 c=mix(vec3(.03,.024,.045),vec3(.13,.1,.17),a)*(.25+2.6*d)+env(r)*(.05+.5*pow(1.-abs(dot(n,v)),3.));gl_FragColor=vec4(c*alpha,alpha);}`;
 // glow, plan circles, launch light and rising sparks, then the picture itself: soft bloom, film tones, a little sharpening
-const quadV = `varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}`;
-const blurF = `precision highp float;varying vec2 u;uniform sampler2D t;uniform vec2 d;void main(){vec4 c=texture2D(t,u)*.204;c+=(texture2D(t,u+d*1.407)+texture2D(t,u-d*1.407))*.304;c+=(texture2D(t,u+d*3.294)+texture2D(t,u-d*3.294))*.094;gl_FragColor=vec4(min(c.rgb,vec3(6.)),1.);}`;
-const compF = `precision highp float;varying vec2 u;uniform sampler2D pic,b1,b2;uniform vec2 ctr,step1;uniform float asp,unit,time,glow,plan,launch,lift,ring,pr;${NOISE}
+export const quadV = `varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}`;
+export const blurF = `precision highp float;varying vec2 u;uniform sampler2D t;uniform vec2 d;void main(){vec4 c=texture2D(t,u)*.204;c+=(texture2D(t,u+d*1.407)+texture2D(t,u-d*1.407))*.304;c+=(texture2D(t,u+d*3.294)+texture2D(t,u-d*3.294))*.094;gl_FragColor=vec4(min(c.rgb,vec3(6.)),1.);}`;
+export const compF = `precision highp float;varying vec2 u;uniform sampler2D pic,b1,b2;uniform vec2 ctr,step1;uniform float asp,unit,time,glow,plan,launch,lift,ring,pr;${NOISE}
 float ln(float d,float w){return 1.-smoothstep(w*.35,w*1.35,abs(d));}
 vec4 T(vec2 o){vec4 c=texture2D(pic,u+o*step1);return vec4(c.rgb/(1.+max(c.r,max(c.g,c.b))),c.a);}
 void main(){vec2 p=(u-ctr)*vec2(asp,1.)/unit;float r=length(p),px=pr/unit;vec3 c=vec3(0.);
@@ -171,7 +171,8 @@ const css = `
   .fm-bar{display:none}.fm-stage{left:36%;width:64%}
  }`;
 
-let S = null, quality = 2;
+let S = null;
+export let quality = 2;
 export function setMethodQuality(q) { quality = q; }
 export function initMethod() {
   const sec = document.querySelector(".fm-process"), steps = sec && sec.querySelector(".fm-steps"); if (!steps || S || reduced.matches || document.querySelector(".cc-hero.no-3d")) return;
@@ -218,8 +219,8 @@ function build() {
   return { scene, cam, U, B, P, stone, rough, shards, mark, pieces, chips, chipM, cd, full, b1, b2, b3, b4, qs, qc, quad, blur, comp };
 }
 // one finished picture, w by h pixels, in the bottom left of the shared drawing surface
-function paint(R, G, w, h) {
-  const ss = quality >= 2 ? Math.min(1.6, Math.max(1, Math.sqrt(4.6e6 / (w * h)))) : 1, W = Math.round(w * ss), H = Math.round(h * ss), a = Math.ceil(w / 4), b = Math.ceil(h / 4);
+export function paint(R, G, w, h, most = 1.6) {
+  const ss = quality >= 2 ? Math.min(most, Math.max(1, Math.sqrt(4.6e6 / (w * h)))) : 1, W = Math.round(w * ss), H = Math.round(h * ss), a = Math.ceil(w / 4), b = Math.ceil(h / 4);
   if (G.full.width !== W || G.full.height !== H) { G.full.setSize(W, H); G.b1.setSize(a, b); G.b2.setSize(a, b); G.b3.setSize(Math.ceil(a / 4), Math.ceil(b / 4)); G.b4.setSize(Math.ceil(a / 4), Math.ceil(b / 4)); G.B.step1.value.set(1 / w, 1 / h); }
   R.setScissorTest(false); R.setClearColor(0, 0); R.setRenderTarget(G.full); R.clear(); R.render(G.scene, G.cam);
   const U = G.blur.uniforms, run = (s, d, x, y) => { U.t.value = s.texture; U.d.value.set(x / d.width, y / d.height); G.quad.material = G.blur; R.setRenderTarget(d); R.render(G.qs, G.qc); };

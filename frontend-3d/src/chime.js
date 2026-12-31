@@ -61,6 +61,18 @@ export function stageSound(kind, vol = 1) {
 }
 export function hushStage() { if (fx && ctx) fx.gain.setTargetAtTime(0, ctx.currentTime, .08); }
 
+// the four scenes of "What drives us": each scene has its own voice, so two next to each other never cut each other off
+let drives = null, wanted = false, early = null; const voices = {};
+export function warmDrives() {
+  if (wanted || !ctx) return; wanted = true; const s = document.createElement("script"); s.src = "/static/design/js/drive-sounds.js?v=1"; document.head.append(s);
+  s.onload = () => decode(window.DRIVE_SOUNDS.mp3).then(b => { drives = b; if (early && performance.now() - early[3] < 1200) driveSound(...early); early = null; }).catch(() => {});
+}
+export function driveSound(who, kind, vol = 1) {
+  if (!chime.on || !awake()) return; if (!drives) { early = [who, kind, vol, performance.now()]; return warmDrives(); }
+  const t = ctx.currentTime, [at, long] = window.DRIVE_SOUNDS.at[kind], s = ctx.createBufferSource(), g = ctx.createGain(); if (voices[who]) voices[who].gain.setTargetAtTime(0, t, .15);
+  voices[who] = g; g.gain.value = vol; s.buffer = drives; s.connect(g); g.connect(out); s.start(t, at, long + .05); (chime.drives = chime.drives || []).push(kind);
+}
+
 // the opening: made ready before anyone touches the page, so it can start the moment the browser allows sound
 let glass = null, playing = null;
 export function prepareOpening() {

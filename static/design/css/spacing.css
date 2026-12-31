@@ -80,8 +80,22 @@ body .cc-hero__bottom {
     padding-top: 20px;
 }
 
-body .cc-hero__signature {
-    margin: 0;
+@media (max-width: 640px) {
+    body .cc-hero__content {
+        padding-bottom: 0;
+    }
+
+    body .cc-hero__bottom {
+        padding-top: 16px;
+    }
+
+    body .cc-hero__description {
+        margin-block: 18px 22px;
+    }
+
+    body .cc-hero__inner {
+        padding-bottom: 24px;
+    }
 }
 
 

@@ -67,11 +67,25 @@
 
                         <div class="work-image">
 
+                            {% if concept.reel %}<div class="work-strip">{% endif %}
+
                             <img src="{{ url_for('static', filename=concept.image) }}"
                                  alt="{{ concept.alt }}"
                                  width="1200"
                                  height="1500"
-                                 loading="lazy">
+                                 loading="lazy"
+                                 draggable="false">
+
+                            {% if concept.reel %}
+                                {% set reel = 'Assets/Videos/Work/' ~ concept.slug %}
+                                <div class="work-reel">
+                                    <video preload="none" playsinline
+                                           aria-label="{{ concept.reel }}"
+                                           data-poster="{{ url_for('static', filename=reel ~ '.webp') }}"
+                                           data-src="{{ url_for('static', filename=reel ~ '.mp4') }}"></video>
+                                </div>
+                            </div>
+                            {% endif %}
 
                             <span class="work-featured">Concept</span>
 
@@ -80,6 +94,13 @@
                         <div class="work-card-content">
 
                             <span class="work-category">{{ concept.category }}</span>
+
+                            {% if concept.reel %}
+                            <button type="button" class="work-play">
+                                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.200v11.600L13.500 8z"/></svg>
+                                <span>Swipe to play</span>
+                            </button>
+                            {% endif %}
 
                             <h2>{{ concept.title }}</h2>
 
@@ -186,6 +207,9 @@
 
 <script defer
         src="{{ url_for('static', filename='work.js') }}">
+</script>
+<script defer
+        src="{{ url_for('static', filename='design/js/work-reels.js') }}">
 </script>
 
 {% endblock %}

@@ -4,7 +4,9 @@ const KEY = [103.83, 116.54, 130.81, 155.56, 174.61], hz = (i, o) => KEY[(i % 5 
 export const KINDS = { scan: 2.6, plan: 2.4, cut: 3, open: 2.8, lock: 3.4, launch: 3.6, back: 1.6 };
 // the opening: pieces of glass rush in for 2.6 seconds and lock; burst is the sphere breaking apart again
 export const OPENING = { form: 5.6, burst: .9 };
-const LONG = { ...KINDS, ...OPENING };
+// the four scenes of "What drives us"
+export const DRIVES = { wipe: 1.9, squeak: .4, tumble: 1.8, snap: 2.3, run: 1.5, bounce: 1.5, twine: 2.6, glint: 1.2, miss: 1.1, light: 1.5, bull: 2.2, throw: 1.1 };
+const LONG = { ...KINDS, ...OPENING, ...DRIVES };
 export function make(kind, rate) {
   const n = Math.round(LONG[kind] * rate), L = new Float32Array(n), R = new Float32Array(n); let sd = 77 + kind.length * 131 + kind.charCodeAt(0); const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647, T = Math.PI * 2;
   // a small piece of glass being touched
@@ -26,16 +28,34 @@ export function make(kind, rate) {
     thump(2.6, .85, 150, 51.9, .5); [0, 3, 5, 7, 10].forEach((k, i) => tink(2.6 + i * .006, hz(k, 2), .3, 1.25, (i - 2) * .3)); air(2.6, 2, x => [.14 * (1 - x) ** 3, 5200, .4]); for (let i = 0; i < 9; i++) tink(2.8 + i * .13, hz(12 - i, 3), .09 * (1 - i * .08), .5, Math.sin(i * 2.2) * .8);
   }
   if (kind === "burst") { air(0, .25, x => [.7 * Math.exp(-x * 6), 5600, .5]); for (let i = 0; i < 24; i++) { const t = .01 + .5 * rnd() ** 1.8; tink(t, hz(Math.floor(rnd() * 10), 4), .15 * (1 - t), .05 + .1 * rnd(), rnd() * 1.8 - .9); } }
+  // a small rubber squeak on wet glass, a glass block landing, a dart going into cork
+  const rub = (t, d, f, a) => { hum(t, d, x => f * (1 + .22 * Math.sin(x * 7) + .1 * x), a, bell); air(t, d, x => [a * 1.6 * bell(x), f * 2.4, .3]); };
+  const knock = (t, a, i, pan) => { tink(t, hz(i, 2), a, .09, pan); tink(t, hz(i + 3, 3), a * .5, .06, pan); thump(t, a * 1.3, 170, 80, .05); air(t, .03, x => [a * 1.6 * Math.exp(-x * 5), 2600, .6]); };
+  const thud = (t, a) => { thump(t, a, 210, 70, .06); air(t, .05, x => [a * 1.2 * Math.exp(-x * 6), 900, .7]); for (let i = 0; i < 4; i++) tink(t + .02 + i * .035, 190 - i * 8, a * .22 * (1 - i * .2), .03, 0); };
+  const whoosh = (t, d, a) => air(t, d, x => [a * x ** 1.6 * (1 - x) ** .4 * 1.6, 700 + 2600 * x, .4]);
+  if (kind === "wipe") { rub(0, .55, 520, .07); rub(.6, .55, 610, .07); rub(1.2, .5, 560, .06); air(0, 1.7, x => [.2 * bell(x), 2400 + 900 * Math.sin(x * 11), .35]); tink(1.45, hz(8, 3), .12, .35, .2); }
+  if (kind === "squeak") rub(0, .32, 720, .1);
+  if (kind === "tumble") for (let i = 0; i < 14; i++) knock(.04 + 1.3 * (i / 14) ** 1.15 + .04 * rnd(), .3 * (1 - i * .035), Math.floor(rnd() * 6), rnd() * 1.6 - .8);
+  if (kind === "snap") { for (let i = 0; i < 9; i++) knock(i * .1, .2 + i * .012, i, Math.sin(i * 2) * .5); thump(1, .5, 140, 52, .28); [0, 3, 5, 7, 10].forEach((k, i) => tink(1 + i * .008, hz(k, 2), .22, .8, (i - 2) * .28)); }
+  if (kind === "run") for (let i = 0; i < 10; i++) tink(i * .055, hz(i + 2, 3), .16, .3, i * .18 - .8);
+  if (kind === "bounce") { [[0, 3], [.42, 5], [.84, 2]].forEach(([t, i]) => { knock(t, .26, i, i * .3 - 1); }); hum(.95, .5, x => 620 * 2 ** (-1.6 * x), .07, bell); }
+  if (kind === "twine") { air(0, 1.5, x => [.3 * x ** 1.5 * (1 - x * .5), 900 + 3200 * x, .3]); hum(0, 2.4, x => hz(0, 1) * 2 ** Math.min(1, x * 1.7), .08, bell); hum(0, 2.4, x => hz(3, 1) * 2 ** Math.min(1, x * 1.7), .06, bell); for (let i = 0; i < 12; i++) tink(.15 + i * .095, hz(i, 3), .1, .3, i % 2 ? .6 - i * .05 : -.6 + i * .05); [0, 3, 7].forEach(k => tink(1.35, hz(k + 5, 2), .2, 1, 0)); }
+  if (kind === "glint") [7, 9, 12].forEach((k, i) => tink(i * .07, hz(k, 3), .16, .4, i * .4 - .4));
+  if (kind === "miss") { for (let i = 0; i < 4; i++) { whoosh(i * .2, .16, .22); thud(i * .2 + .16, .3); } }
+  if (kind === "light") { thump(0, .5, 320, 120, .03); air(0, .04, x => [.8 * Math.exp(-x * 5), 3200, .6]); hum(.05, 1.3, () => hz(0, 1), .1, x => Math.min(1, x * 6) * (1 - x)); hum(.05, 1.3, () => hz(3, 2), .05, x => Math.min(1, x * 6) * (1 - x)); }
+  if (kind === "bull") { whoosh(0, .2, .35); thud(.2, .6); [0, 3, 5, 8, 10].forEach((k, i) => tink(.24 + i * .06, hz(k + 5, 2), .2, .7, (i - 2) * .3)); }
+  if (kind === "throw") { whoosh(0, .24, .3); thud(.24, .5); tink(.26, hz(8, 3), .1, .3, 0); }
   if (kind === "back") { tink(0, hz(7, 3), .13, .4, -.3); tink(.1, hz(5, 3), .13, .45, .3); air(0, .9, x => [.09 * bell(x), 4200 - 2800 * x, .4]); }
   // a small bright room round it all, then an even level and a clean end
   for (const [o, ds] of [[L, [.0297, .0371, .0411, .0437]], [R, [.0307, .0353, .0423, .0451]]]) { const dry = o.slice(); for (const d of ds) { const k = Math.floor(d * rate), b = new Float32Array(k); let lp = 0; for (let i = 0; i < n; i++) { const y = b[i % k]; lp += (y - lp) * .55; b[i % k] = dry[i] + lp * .8; o[i] += y * .085; } } }
   let pk = 0; for (let i = 0; i < n; i++) pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i])); const g = .5 / pk, f = Math.floor(rate * .25); for (let i = 0; i < n; i++) { const e = g * Math.min(1, (n - i) / f); L[i] *= e; R[i] *= e; } return [L, R];
 }
 
-/* node tools/stage-sounds.mjs OUT.js [opening] : one sound file with everything in it, loaded only once sound is on (needs ffmpeg) */
+/* node tools/stage-sounds.mjs OUT.js [opening|drives] : one sound file with everything in it, loaded only once sound is on (needs ffmpeg) */
 if (process.argv[2]) {
-  const fs = await import("fs"), { execFileSync } = await import("child_process"), rate = 32000, at = {}, parts = [], set = process.argv[3] ? OPENING : KINDS; let pos = 0;
+  const fs = await import("fs"), { execFileSync } = await import("child_process"), rate = 32000, at = {}, parts = [], which = process.argv[3], set = { opening: OPENING, drives: DRIVES }[which] || KINDS; let pos = 0;
   for (const k in set) { const [l, r] = make(k, rate), m = l.length, b = new Float32Array((m + rate * .25) * 2); for (let i = 0; i < m; i++) { b[i * 2] = l[i]; b[i * 2 + 1] = r[i]; } at[k] = [+pos.toFixed(3), set[k]]; pos += b.length / 2 / rate; parts.push(Buffer.from(b.buffer)); }
   const mp3 = execFileSync("ffmpeg", ["-v", "error", "-f", "f32le", "-ar", rate, "-ac", "2", "-i", "-", "-b:a", "64k", "-f", "mp3", "-"], { input: Buffer.concat(parts), maxBuffer: 1e8 });
-  fs.writeFileSync(process.argv[2], `// ${process.argv[3] ? "the sound of the opening" : "the sounds of the five stages"}, made by frontend-3d/tools/stage-sounds.mjs\nwindow.${process.argv[3] ? "OPENING_SOUND" : "STAGE_SOUNDS"}=${JSON.stringify({ at, mp3: mp3.toString("base64") })};\n`); console.log(at, mp3.length);
+  fs.writeFileSync(process.argv[2], `// ${{ opening: "the sound of the opening", drives: "the sounds of What drives us" }[which] || "the sounds of the five stages"}, made by frontend-3d/tools/stage-sounds.mjs
+window.${{ opening: "OPENING_SOUND", drives: "DRIVE_SOUNDS" }[which] || "STAGE_SOUNDS"}=${JSON.stringify({ at, mp3: mp3.toString("base64") })};\n`); console.log(at, mp3.length);
 }
