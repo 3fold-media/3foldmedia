@@ -17,7 +17,12 @@
   <meta name="robots"
         content="{{ 'index, follow' if seo.indexable else 'noindex, nofollow' }}" />
 
+  {% if seo.structured_data %}
+  <script type="application/ld+json">{{ seo.structured_data }}</script>
+  {% endif %}
+
   <!-- Open Graph -->
+  <meta property="og:locale" content="en_AE" />
   <meta property="og:site_name" content="3FoldMedia" />
 
   <meta property="og:type"

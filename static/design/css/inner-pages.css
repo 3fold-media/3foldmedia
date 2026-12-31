@@ -898,6 +898,82 @@ body.fm-inner {
     object-fit: cover;
 }
 
+.fm-inner .sd-hero h1 .sd-hero__name {
+    display: block;
+    margin: 16px 0 0;
+    letter-spacing: 0;
+    line-height: 1.4;
+}
+
+.sd-about p,
+.sd-faq p {
+    max-width: 68ch;
+    margin: 18px 0 0;
+    color: #55555f;
+    font-size: 1.08rem;
+    line-height: 1.75;
+}
+
+.fm-inner .sd-about h3 {
+    margin: 28px 0 0;
+    color: #141419;
+    font-size: 1.15rem;
+}
+
+.sd-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sd-tags li {
+    padding: 10px 18px;
+    border-radius: 22px;
+    background: #fff;
+    color: #141419;
+}
+
+.sd-faq details {
+    border-top: 1px solid rgba(20, 20, 25, .14);
+}
+
+.sd-faq summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 0;
+    color: #141419;
+    font: 600 1.15rem/1.4 "Space Grotesk", sans-serif;
+    cursor: pointer;
+    list-style: none;
+}
+
+.sd-faq summary::-webkit-details-marker {
+    display: none;
+}
+
+.sd-faq summary::after {
+    content: "+";
+    flex: none;
+    color: #7540d9;
+    font-size: 1.6rem;
+    line-height: 1;
+    transition: transform .25s;
+}
+
+.sd-faq details[open] summary::after {
+    transform: rotate(45deg);
+}
+
+.sd-faq details p {
+    margin: 0;
+    padding-bottom: 22px;
+}
+
 .fm-inner .sd-body {
     background: #f5f3ef;
     color: #141419;

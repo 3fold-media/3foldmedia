@@ -10,9 +10,10 @@
         <a href="{{ url_for('services') }}">Services</a> / {{ service.icon }}
       </p>
 
-      <h1 class="page-hero__title">{{ service.headline }}</h1>
-
-      <p class="sd-hero__name">{{ service.title }}</p>
+      <h1 class="page-hero__title">
+        {{ service.headline }}
+        <span class="sd-hero__name">{{ extra.keyword }}</span>
+      </h1>
 
       <p class="page-hero__lead">{{ service.intro }}</p>
 
@@ -59,6 +60,27 @@
         <h3>How it starts</h3>
         <p>Send us a message about your business. We suggest the right scope, agree on it with you and confirm the price before any work begins.</p>
       </div>
+    </div>
+
+    <div class="sd-about">
+      <h2 class="section__title">{{ extra.heading }}</h2>
+      <p>{{ extra.text }}</p>
+      <h3>What we can do for you</h3>
+      <ul class="sd-tags">
+        {% for example in extra.examples %}
+        <li>{{ example }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="sd-faq">
+      <h2 class="section__title">Questions people ask</h2>
+      {% for question, answer in extra.faq %}
+      <details>
+        <summary>{{ question }}</summary>
+        <p>{{ answer }}</p>
+      </details>
+      {% endfor %}
     </div>
 
     <nav class="sd-next" aria-label="Other services">

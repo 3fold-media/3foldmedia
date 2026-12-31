@@ -7,6 +7,7 @@ from security import configure_security, register_security
 from performance import register_performance
 from asset_versioning import register_asset_versioning
 from vite_integration import register_vite
+from seo_content import SERVICE_SEO
 from services_data import SERVICES, SERVICES_BY_SLUG, SCENES
 from work_data import CONCEPTS
 from pathlib import Path
@@ -129,6 +130,7 @@ def service_detail(slug):
     return render_template(
         "service_detail.html",
         service=service,
+        extra=SERVICE_SEO[slug],
         related=related
     )
 

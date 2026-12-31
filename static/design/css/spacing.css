@@ -179,6 +179,15 @@ body .sd-notes {
     margin-block: var(--sp-block);
 }
 
+body .sd-about,
+body .sd-faq {
+    margin-block: var(--sp-block);
+}
+
+body .sd-faq .section__title {
+    margin-bottom: calc(var(--sp-block) * .4);
+}
+
 body .sd-next ul {
     margin-top: calc(var(--sp-block) * .6);
 }
