@@ -97,7 +97,7 @@
         href="{{ url_for('static', filename='design/css/hero.css') }}">
   {% endif %}
 
-<link rel="stylesheet" href="/static/design/css/navigation.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='design/css/navigation.css') }}">
 
   {% if request.endpoint == 'home' %}
   <link rel="stylesheet"
@@ -450,7 +450,7 @@
   </script>
   {% endif %}
 
-<script defer src="/static/design/js/navigation.js"></script>
+<script defer src="{{ url_for('static', filename='design/js/navigation.js') }}"></script>
 
   {% if request.endpoint == 'home' %}
   <script defer
