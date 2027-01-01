@@ -277,13 +277,6 @@ body.fm-inner .chat-preview__bubble {
     }
 }
 
-/* keep Pause and Sound clear of the WhatsApp button */
-@media (min-width: 641px) {
-    .is-3d-controls {
-        translate: 0 -62px;
-    }
-}
-
 .fm-inner .work-hero h1 {
     margin-inline: auto;
 }
