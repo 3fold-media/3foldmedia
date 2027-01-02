@@ -60,8 +60,8 @@ const GEM = `uniform vec4 PL[${NT}];uniform mat3 rot;
 vec3 gem(vec3 o,vec3 n,vec3 v,float e,float wide){vec3 V=v*rot,d=refract(V,n,.455),c=vec3(0.),w=vec3(1.),r=reflect(V,n);float F=.05+.95*pow(1.-max(dot(-V,n),0.),5.);
  vec3 p=o-n*.002;
  for(int b=0;b<3;b++){float t=9.;vec3 m=vec3(0.,1.,0.);for(int i=0;i<${NT};i++){float k=dot(d,PL[i].xyz);if(k>1e-4){float q=(PL[i].w-dot(p,PL[i].xyz))/k;if(q>1e-4&&q<t){t=q;m=PL[i].xyz;}}}
-  if(t>8.)t=.5;p+=d*t;w*=exp(-t*vec3(.16,.26,.04));vec3 x=refract(d,-m,2.2);float R=1.;if(dot(x,x)>.1){R=.1+.9*pow(1.-abs(dot(d,m)),3.);c+=w*(1.-R)*split(rot*x,vec3(.05,-.03,.02));}w*=R;d=reflect(d,m);p-=m*.001;}
- c+=w*split(rot*d,vec3(.06,.04,0.))*.9;
+  if(t>8.)t=.5;p+=d*t;w*=exp(-t*vec3(.16,.26,.04));vec3 x=refract(d,-m,2.2);float R=1.;if(dot(x,x)>.1){R=.1+.9*pow(1.-abs(dot(d,m)),3.);c+=w*(1.-R)*(b==0?split(rot*x,vec3(.05,-.03,.02)):env(rot*x));}w*=R;d=reflect(d,m);p-=m*.001;}
+ c+=w*env(rot*d)*.9;
  c=mix(vec3(dot(c,vec3(.33))),c,1.12);c=max(c,0.)*.92+vec3(.012,.006,.04);c+=env(rot*r)*(F*1.1+.05);
  float bev=1.-smoothstep(0.,wide,e);c+=(env(normalize(rot*(r+vec3(.25,.5,.1))))*.6+vec3(.22,.18,.36))*bev*.6;return c;}`;
 const stoneV = `attribute float aRock,aCut;uniform float cut;varying vec3 vP,vL,vO;
@@ -128,7 +128,8 @@ const chipF = `precision highp float;varying vec3 vP,vI;uniform vec3 eye;uniform
 // glow, plan circles, launch light and rising sparks, then the picture itself: soft bloom, film tones, a little sharpening
 export const quadV = `varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}`;
 export const blurF = `precision highp float;varying vec2 u;uniform sampler2D t;uniform vec2 d;void main(){vec4 c=texture2D(t,u)*.204;c+=(texture2D(t,u+d*1.407)+texture2D(t,u-d*1.407))*.304;c+=(texture2D(t,u+d*3.294)+texture2D(t,u-d*3.294))*.094;gl_FragColor=vec4(min(c.rgb,vec3(6.)),1.);}`;
-export const compF = `precision highp float;varying vec2 u;uniform sampler2D pic,b1,b2;uniform vec2 ctr,step1;uniform float asp,unit,time,glow,plan,launch,lift,ring,pr;${NOISE}
+export const compF = `precision highp float;varying vec2 u;uniform sampler2D pic,b1,b2;uniform vec2 ctr,step1;uniform float asp,unit,time,glow,plan,launch,lift,ring,pr,fx;uniform vec4 sp[22];${NOISE}
+float Y(vec4 c){return dot(c,vec4(.3,.59,.11,.35));}
 float ln(float d,float w){return 1.-smoothstep(w*.35,w*1.35,abs(d));}
 vec4 T(vec2 o){vec4 c=texture2D(pic,u+o*step1);return vec4(c.rgb/(1.+max(c.r,max(c.g,c.b))),c.a);}
 void main(){vec2 p=(u-ctr)*vec2(asp,1.)/unit;float r=length(p),px=pr/unit;vec3 c=vec3(0.);
@@ -138,11 +139,14 @@ void main(){vec2 p=(u-ctr)*vec2(asp,1.)/unit;float r=length(p),px=pr/unit;vec3 c
   float ax=smoothstep(2.05,1.9,r)*step(.5,fract(r*9.));c+=k*plan*.3*ax*(ln(p.x,px)+ln(p.y,px));
   float s=time*.5;vec2 d1=vec2(cos(s),sin(s))*1.62,d2=-vec2(cos(s*.7+1.),sin(s*.7+1.))*1.78;c+=plan*(smoothstep(.042,.03,length(p-d1))+smoothstep(.034,.024,length(p-d2))+vec3(.5,.35,1.)*(exp(-length(p-d1)*16.)+exp(-length(p-d2)*18.))*.6)*1.6;}
  if(launch>.001){float y=p.y-lift,b=exp(-p.x*p.x*(3.5+3.*smoothstep(-2.,0.,y)))*smoothstep(.2,-.5,y),st=n3(vec3(p.x*9.,y*.9+time*2.6,time*.4))*n3(vec3(p.x*26.,y*.6+time*4.,3.));c+=vec3(.12,.42,1.)*launch*b*(.22+1.3*st);c+=vec3(.7,.88,1.)*launch*(exp(-p.x*p.x*900.)*.9+exp(-p.x*p.x*70.)*.28)*smoothstep(.0,-.6,y);
-  for(int i=0;i<22;i++){float f=float(i),h=h3(vec3(f,3.,1.)),k=fract(h+time*(.1+.2*h3(vec3(f,5.,2.))));vec2 s=p-vec2((h3(vec3(f,7.,4.))-.5)*3.8*(1.-.35*k),-2.3+4.6*k);float z=.006+.009*h3(vec3(f,1.,9.));c+=mix(vec3(.3,.6,1.),vec3(1.),h)*launch*(smoothstep(z,z*.4,length(s*vec2(1.,.3)))+exp(-length(s)*34.)*.4)*sin(k*3.14)*1.3;}}
+  for(int i=0;i<22;i++){vec2 s=p-sp[i].xy;if(abs(s.x)<.12&&abs(s.y)<.12){float z=sp[i].z,l=length(s);c+=mix(vec3(.3,.6,1.),vec3(1.),fract(float(i)*.37))*launch*sp[i].w*(smoothstep(z,z*.4,length(s*vec2(1.,.3)))+exp(-l*34.)*.4*smoothstep(.12,.06,l));}}}
  if(ring>0.&&ring<1.){float R=ring*3.2;c+=vec3(.5,.6,1.)*(exp(-pow((r-R)*30.,2.))+.35*exp(-pow((r-R)*7.,2.)))*(1.-ring);}
  vec2 e=min(u,1.-u);float ed=smoothstep(0.,.3,e.x)*smoothstep(0.,.12,e.y);c*=ed;
- vec4 q=(T(vec2(.125,.375))+T(vec2(-.375,.125))+T(vec2(-.125,-.375))+T(vec2(.375,-.125)))*.25,w=(T(vec2(1.1,0.))+T(vec2(-1.1,0.))+T(vec2(0.,1.1))+T(vec2(0.,-1.1)))*.25;
- vec3 k=clamp(q.rgb+(q.rgb-w.rgb)*.5,0.,.93),s=k/(1.-max(k.r,max(k.g,k.b)))+(texture2D(b1,u).rgb*.1+texture2D(b2,u).rgb*.075)*ed;
+ vec4 m=T(vec2(0.)),q=m,w=m;vec4 nw=T(vec2(-.5,.5)),ne=T(vec2(.5)),sw=T(vec2(-.5)),se=T(vec2(.5,-.5));
+ float a1=Y(nw),a2=Y(ne),a3=Y(sw),a4=Y(se),ym=Y(m),lo=min(ym,min(min(a1,a2),min(a3,a4))),hi=max(ym,max(max(a1,a2),max(a3,a4)));vec3 k;
+ if(fx>.5&&hi-lo>.06){vec2 g=vec2((a3+a4)-(a1+a2),(a1+a3)-(a2+a4));g=clamp(g/(min(abs(g.x),abs(g.y))+max((a1+a2+a3+a4)*.03,.008)),-4.,4.);vec4 q1=.5*(T(g*-.167)+T(g*.167)),q2=q1*.5+.25*(T(g*-.5)+T(g*.5));float y2=Y(q2);q=(y2<lo||y2>hi)?q1:q2;k=q.rgb;}
+ else{w=(nw+ne+sw+se)*.25;if(fx<.5)q=(m+w)*.5;k=q.rgb+(m.rgb-w.rgb)*.55;}
+ k=clamp(k,0.,.93);vec3 s=k/(1.-max(k.r,max(k.g,k.b)))+(texture2D(b1,u).rgb*.1+texture2D(b2,u).rgb*.075)*ed;
  s*=.5;s=clamp(s*(2.51*s+.03)/(s*(2.43*s+.59)+.14),0.,1.);s=pow(s,vec3(1./2.2));
  vec3 back=1.-(1.-${BG})*exp(-c*1.1);gl_FragColor=vec4(back*(1.-q.a)*(1.-s*(1.-q.a))+s+(fract(sin(dot(u,vec2(12.9,78.2))*917.)*43758.5)-.5)/255.,1.);}`;
 const css = `
@@ -172,7 +176,7 @@ const css = `
  }`;
 
 let S = null;
-export let quality = 2;
+export let quality = 2; export const SPARKS = Array.from({ length: 22 }, () => new THREE.Vector4());
 export function setMethodQuality(q) { quality = q; }
 export function initMethod() {
   const sec = document.querySelector(".fm-process"), steps = sec && sec.querySelector(".fm-steps"); if (!steps || S || reduced.matches || document.querySelector(".cc-hero.no-3d")) return;
@@ -212,8 +216,8 @@ function build() {
   const N = 90, chipM = new THREE.ShaderMaterial({ vertexShader: chipV, fragmentShader: chipF, uniforms: { nz, eye, orb, alpha: { value: 1 } }, side: 2, ...blend }), cg = new THREE.IcosahedronGeometry(1, 1), cp = cg.attributes.position; for (let i = 0; i < cp.count; i++) { const x = cp.getX(i), y = cp.getY(i), z = cp.getZ(i), k = .78 + .4 * Math.abs(Math.sin(x * 7.3 + y * 4.1) * Math.cos(z * 6.7 - y * 3.3)); cp.setXYZ(i, x * k, y * k, z * k); }
   const chips = new THREE.InstancedMesh(cg, chipM, N); chips.frustumCulled = false; chips.renderOrder = 8; scene.add(chips);
   const cd = []; for (let i = 0; i < N; i++) { const y = 1 - 2 * (i + .5) / N, a = i * 2.4, l = Math.sqrt(1 - y * y); cd.push({ d: new THREE.Vector3(l * Math.cos(a), y, l * Math.sin(a)), s: .018 + rnd() ** 3 * .2, w: rnd() * 6, k: rnd() }); }
-  const opt = { type: THREE.HalfFloatType, depthBuffer: false }, full = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }), b1 = new THREE.WebGLRenderTarget(4, 4, opt), b2 = new THREE.WebGLRenderTarget(4, 4, opt), b3 = new THREE.WebGLRenderTarget(4, 4, opt), b4 = new THREE.WebGLRenderTarget(4, 4, opt);
-  const B = { nz, pic: { value: full.texture }, b1: { value: b2.texture }, b2: { value: b4.texture }, step1: { value: new THREE.Vector2() }, ctr: { value: new THREE.Vector2(.5, .5) }, asp: { value: 1 }, unit: { value: .2 }, time: U.time, glow: { value: .5 }, plan: { value: 0 }, launch: { value: 0 }, lift: { value: 0 }, ring: { value: 0 }, pr: { value: .001 } };
+  const opt = { type: THREE.HalfFloatType, depthBuffer: false }, full = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }), b1 = new THREE.WebGLRenderTarget(4, 4, opt), b2 = new THREE.WebGLRenderTarget(4, 4, opt), b3 = new THREE.WebGLRenderTarget(4, 4, opt), b4 = new THREE.WebGLRenderTarget(4, 4, opt);
+  const B = { nz, pic: { value: full.texture }, b1: { value: b2.texture }, b2: { value: b4.texture }, step1: { value: new THREE.Vector2() }, ctr: { value: new THREE.Vector2(.5, .5) }, asp: { value: 1 }, unit: { value: .2 }, time: U.time, glow: { value: .5 }, plan: { value: 0 }, launch: { value: 0 }, lift: { value: 0 }, ring: { value: 0 }, pr: { value: .001 }, fx: { value: 1 }, sp: { value: SPARKS } };
   const mat = (f, u) => new THREE.ShaderMaterial({ vertexShader: quadV, fragmentShader: f, uniforms: u, depthTest: false, depthWrite: false }), blur = mat(blurF, { t: { value: null }, d: { value: new THREE.Vector2() } }), comp = mat(compF, B);
   const qs = new THREE.Scene(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), comp), qc = new THREE.Camera(); quad.frustumCulled = false; qs.add(quad);
   return { scene, cam, U, B, P, stone, rough, shards, mark, pieces, chips, chipM, cd, full, b1, b2, b3, b4, qs, qc, quad, blur, comp };
@@ -224,13 +228,15 @@ export function follow(x, v, to, time, most, dt) {
   const w = 2 / time, k = w * dt, e = 1 / (1 + k + .48 * k * k + .235 * k * k * k), d = Math.max(-most * time, Math.min(most * time, x - to)), t = (v + w * d) * dt; let y = x - d + (d + t) * e, n = (v - w * t) * e;
   if ((to - x > 0) === (y > to)) { y = to; n = 0; } return [y, n];
 }
-export function paint(R, G, w, h, most = 1.6) {
-  const ss = quality >= 2 ? Math.min(most, Math.max(1, Math.sqrt(3e6 / (w * h)))) : quality >= 1.5 ? 1 : .8, W = Math.round(w * ss), H = Math.round(h * ss), a = Math.ceil(w / 4), b = Math.ceil(h / 4);
+export function paint(R, G, w, h, most = 1.6, x = 0, y = 0) {
+  // strong graphics chips draw more dots and smooth every edge 4 times, the others draw one dot per pixel and the edges are smoothed afterwards
+  const rich = quality > 2, ss = rich ? Math.min(most, Math.max(1, Math.sqrt(3e6 / (w * h)))) : quality >= 2 ? 1 : quality >= 1.5 ? .86 : .72, W = Math.round(w * ss), H = Math.round(h * ss), a = Math.ceil(w / 4), b = Math.ceil(h / 4);
+  if (G.full.samples !== (rich ? 4 : 0)) { G.full.samples = rich ? 4 : 0; G.full.dispose(); } G.B.fx.value = rich ? 0 : 1;
   if (G.full.width !== W || G.full.height !== H) { G.full.setSize(W, H); G.b1.setSize(a, b); G.b2.setSize(a, b); G.b3.setSize(Math.ceil(a / 4), Math.ceil(b / 4)); G.b4.setSize(Math.ceil(a / 4), Math.ceil(b / 4)); G.B.step1.value.set(1 / w, 1 / h); }
   R.setScissorTest(false); R.setClearColor(0, 0); R.setRenderTarget(G.full); R.clear(); R.render(G.scene, G.cam);
   const U = G.blur.uniforms, run = (s, d, x, y) => { U.t.value = s.texture; U.d.value.set(x / d.width, y / d.height); G.quad.material = G.blur; R.setRenderTarget(d); R.render(G.qs, G.qc); };
   run(G.full, G.b1, .6, 0); run(G.b1, G.b2, 0, 1); run(G.b2, G.b3, .8, 0); run(G.b3, G.b4, 0, 1); run(G.b4, G.b3, 1.6, 0); run(G.b3, G.b4, 0, 1.6);
-  G.quad.material = G.comp; R.setRenderTarget(null); R.setViewport(0, 0, w, h); R.setScissor(0, 0, w, h); R.setScissorTest(true); R.render(G.qs, G.qc);
+  G.quad.material = G.comp; R.setRenderTarget(null); R.setViewport(x, y, w, h); R.setScissor(x, y, w, h); R.setScissorTest(true); R.render(G.qs, G.qc);
 }
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E3 = new THREE.Euler(), V = new THREE.Vector3(), V2 = new THREE.Vector3();
 function pose(p, dt) {                                        // p: 0 Discover, 1 Strategy, 2 Design, 3 Build, 4 Launch
@@ -242,6 +248,7 @@ function pose(p, dt) {                                        // p: 0 Discover, 
   P.alpha.value = ss(0, .08, join); P.flare.value = .15 + launch * (.8 + .15 * Math.sin(t * 3)) + .9 * Math.exp(-Math.pow((p - 3.02) * 9, 2));
   for (const c of pieces) { const k = clamp((join - c.d * .75) / .66), e = 1 - k, h = e * e * e, o = Math.sin(Math.PI * clamp(k * 1.02)) * .55; c.G.position.copy(c.h).multiplyScalar(1 - .75 * h).addScaledVector(c.f, o * .8 + h * .08); c.G.rotation.set(c.r[0] * h, c.r[1] * h, c.r[2] * h); c.G.scale.setScalar(.28 + .72 * (1 - h)); c.G.updateWorldMatrix(true, false); c.turn.value.setFromMatrix4(M.extractRotation(c.G.matrixWorld)); }
   const ch = clamp((p - 1.32) / .72); chips.visible = ch > 0 && ch < 1; if (chips.visible) { chipM.uniforms.alpha.value = ss(0, .06, ch) * (1 - ss(.55, .95, ch)); cd.forEach((c, i) => { const k = clamp(ch * 1.3 - c.k * .3), q = 1 - (1 - k) * (1 - k); V.copy(c.d).applyEuler(stone.rotation).multiplyScalar(1.2 + q * 2.1); V.y -= k * k * 1.7; M.compose(V, Q.setFromEuler(E3.set(c.w + k * 5, c.w * 2 + k * 4, 0)), V2.set(c.s, c.s * .7, c.s * .85)); chips.setMatrixAt(i, M); }); chips.instanceMatrix.needsUpdate = true; }
+  if (launch > 0) SPARKS.forEach((s, i) => { const h = k => { const x = Math.sin(i * 12.9 + k * 78.2) * 43758.5; return x - Math.floor(x); }, k = (h(1) + t * (.1 + .2 * h(2))) % 1; s.set((h(3) - .5) * 3.8 * (1 - .35 * k), -2.3 + 4.6 * k, .006 + .009 * h(4), Math.sin(k * 3.14) * 1.3); });
   B.glow.value = .35 + .35 * cut + .3 * launch; B.plan.value = ss(.45, .95, p) * (1 - ss(1.5, 1.85, p)); B.launch.value = launch; B.lift.value = lift; B.ring.value = S.ring;
 }
 // going down, every change has its own sound; going back up, one soft chime

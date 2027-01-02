@@ -7,7 +7,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { reduced, renderer, studio } from "./cards.js";
 import { unlock, awake, driveSound, warmDrives } from "./chime.js";
 import { heroPictures, nz, heroCalm } from "./hero.js";
-import { LIGHT, quadV, blurF, compF, paint, follow, quality } from "./method.js";
+import { SPARKS, LIGHT, quadV, blurF, compF, paint, follow, quality } from "./method.js";
 
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, k) => a + (b - a) * k, part = (x, a, b) => clamp((x - a) / (b - a)), soft = x => x * x * (3 - 2 * x), ss = (a, b, x) => soft(part(x, a, b));
 const rnd = i => { const x = Math.sin(i * 127.1 + 3.7) * 43758.5; return x - Math.floor(x); }, TAU = Math.PI * 2;
@@ -196,8 +196,8 @@ export function initDrives() {
 }
 function begin() {
   U = { nz, eye: { value: new THREE.Vector3() }, orb: { value: heroPictures.orb }, time: { value: 0 } };
-  const opt = { type: THREE.HalfFloatType, depthBuffer: false }, rt = () => new THREE.WebGLRenderTarget(4, 4, opt), full = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }), b1 = rt(), b2 = rt(), b3 = rt(), b4 = rt(), v = x => ({ value: x });
-  const B = { nz, pic: v(full.texture), b1: v(b2.texture), b2: v(b4.texture), step1: v(new THREE.Vector2()), ctr: v(new THREE.Vector2(.5, .5)), asp: v(1), unit: v(.2), time: U.time, glow: v(0), plan: v(0), launch: v(0), lift: v(0), ring: v(0), pr: v(.001) };
+  const opt = { type: THREE.HalfFloatType, depthBuffer: false }, rt = () => new THREE.WebGLRenderTarget(4, 4, opt), full = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }), b1 = rt(), b2 = rt(), b3 = rt(), b4 = rt(), v = x => ({ value: x });
+  const B = { nz, pic: v(full.texture), b1: v(b2.texture), b2: v(b4.texture), step1: v(new THREE.Vector2()), ctr: v(new THREE.Vector2(.5, .5)), asp: v(1), unit: v(.2), time: U.time, glow: v(0), plan: v(0), launch: v(0), lift: v(0), ring: v(0), pr: v(.001), fx: v(1), sp: v(SPARKS) };
   const mat = (f, u) => new THREE.ShaderMaterial({ vertexShader: quadV, fragmentShader: f, uniforms: u, depthTest: false, depthWrite: false }), blur = mat(blurF, { t: v(null), d: v(new THREE.Vector2()) }), comp = mat(compF.replace("mix(vec3(.42,.24,.95),vec3(.1,.4,1.),launch)", "vec3(.06,.3,1.)"), B);
   const qs = new THREE.Scene(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), comp); quad.frustumCulled = false; qs.add(quad);
   G = { full, b1, b2, b3, b4, B, qs, qc: new THREE.Camera(), quad, blur, comp, cam: new THREE.PerspectiveCamera(24, 1, 1, 60), scene: null };
@@ -206,8 +206,9 @@ function sounds(it, was) {
   if (awake()) warmDrives(); if (Math.abs(it.p - was) > .5) return;
   for (const [at, kind, v] of it.s.cues) if (was < at && it.p >= at) driveSound(it.kind, kind, v);
 }
+const flush = (list, D) => { for (const [it, x, y, w, h] of list) it.cx.drawImage(D, x, D.height - y - h, w, h, 0, 0, w, h); list.length = 0; };
 export function drivesFrame(dt) {
-  if (!items || document.hidden || !heroPictures.orb || !heroCalm()) return 0; const H = innerHeight; let drawn = 0, built = 0;
+  if (!items || document.hidden || !heroPictures.orb || !heroCalm()) return 0; const H = innerHeight, D = renderer().domElement, copies = []; let drawn = 0, built = 0, X = 0, Y = 0, row = 0;
   for (const it of items) {
     const r = it.cv.getBoundingClientRect(); if (r.bottom < -H * .6 || r.top > H * 1.8) continue;
     const show = r.bottom > 0 && r.top < H; if (!it.s && (built || it.kind === "fog" && document.fonts && document.fonts.status === "loading")) continue;
@@ -217,12 +218,15 @@ export function drivesFrame(dt) {
     if (s.ring && was < s.ring && it.p >= s.ring) it.ring = .02; if (it.ring > 0) it.ring = it.ring > 1 ? 0 : it.ring + dt * 1.1;
     const E = 1 - Math.exp(-dt * 4); it.mx += ((it.wx || 0) - it.mx) * E; it.my += ((it.wy || 0) - it.my) * E; it.lose.style.setProperty("--x", ss(.8, .98, it.p).toFixed(3));
     const R = renderer(), cw = it.cv.clientWidth, ch = it.cv.clientHeight, d = Math.min(devicePixelRatio || 1, 2), lim = Math.min(1, Math.sqrt(1.9e6 / Math.max(1, cw * ch * d * d))), w = Math.round(cw * d * lim), h = Math.round(ch * d * lim); if (!w || !h) continue;
-    if (it.cv.width !== w || it.cv.height !== h) { it.cv.width = w; it.cv.height = h; } const D = R.domElement; if (D.width < w || D.height < h) { R.setPixelRatio(1); R.setSize(Math.max(D.width, w), Math.max(D.height, h), false); }
+    if (it.cv.width !== w || it.cv.height !== h) { it.cv.width = w; it.cv.height = h; }
+    // the pictures lie side by side on one drawing surface and are copied out together at the end: one copy instead of four
+    const wide = Math.max(D.width, 2048, w); if (X + w > wide) { X = 0; Y += row; row = 0; } if (D.width < wide || D.height < Y + h) { flush(copies, D); X = Y = row = 0; R.setPixelRatio(1); R.setSize(wide, Math.max(D.height, innerHeight > 500 && w * 2 <= wide ? h * 2 : h), false); }
     const unit = Math.min(ch / s.Hu, cw / s.Wu), cam = G.cam, B = G.B; it.wide = cw / unit; it.tall = ch / unit; view(cam, s.high, s.aim); cam.aspect = w / h; cam.fov = 2 * Math.atan(it.tall / 2 / 12) * 180 / Math.PI; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); U.eye.value.copy(cam.position); U.time.value = it.t;
     s.pose(it.p, it.t, w, h, dt);
     B.ctr.value.set(.5 + (it.gx || 0) / it.wide, .5 + (it.gy || 0) / it.tall); B.asp.value = w / h; B.unit.value = 1 / it.tall; B.pr.value = 1.1 / ch; B.glow.value = s.glow * (it.glowNow === undefined ? 1 : it.glowNow) * 1.25; B.ring.value = it.ring;
-    G.scene = s.scene; paint(R, G, w, h, 1.35); it.cx.drawImage(D, 0, D.height - h, w, h, 0, 0, w, h); it.ready = true; if (show) drawn++;
+    G.scene = s.scene; paint(R, G, w, h, 1.35, X, Y); copies.push([it, X, Y, w, h]); X += w; row = Math.max(row, h); it.ready = true; if (show) drawn++;
   }
+  flush(copies, D);
   return drawn;
 }
 window.__drives = { get items() { return items; } };

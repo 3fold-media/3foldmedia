@@ -281,7 +281,7 @@ export function initHero() {
     ready = 1; S.size(); R.setRenderTarget(full);
     const go = () => {
       const g = R.getContext(), px = new Uint8Array(4), time = b => { S.budget = b; S.size(); const one = () => { draw(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); }; one(); const t = performance.now(); one(); one(); return (performance.now() - t) / 2; };
-      born.value = 1; gem.visible = true; try { const lo = 5e5, hi = 1.7e6, a = time(lo), b = a > 28 ? a * 2 : time(hi), per = Math.max(1e-7, (b - a) / (hi - lo)); S.test = [+a.toFixed(1), +b.toFixed(1)]; S.budget = Math.max(5e5, Math.min(6.2e6, lo + (10 - a) / per)); if (b < 4.5) { full.samples = 4; full.dispose(); S.budget = Math.min(S.budget, 4.5e6); } } catch (e) { S.budget = 1e6; } ready = 2;
+      born.value = 1; gem.visible = true; try { const lo = 5e5, hi = 1.7e6, a = time(lo), b = a > 28 ? a * 2 : time(hi), per = Math.max(1e-7, (b - a) / (hi - lo)); S.test = [+a.toFixed(1), +b.toFixed(1)]; S.budget = Math.max(a < 20 ? 1.1e6 : 5e5, Math.min(6.2e6, lo + (11 - a) / per)); S.power = b < 4.5 ? 3 : a < 24 ? 2 : a < 45 ? 1.5 : 1; if (b < 4.5) { full.samples = 4; full.dispose(); S.budget = Math.min(S.budget, 4.5e6); } } catch (e) { S.budget = 1e6; } ready = 2;
     };
     const t = setTimeout(go, 4000); R.compileAsync(scene, cam).then(() => { clearTimeout(t); if (ready === 1) go(); }, () => { clearTimeout(t); if (ready === 1) go(); });
   };
@@ -323,4 +323,5 @@ export function initHero() {
   addEventListener("pointerup", up); addEventListener("pointercancel", up);
 }
 export const heroFrame = dt => S ? S.frame(dt) : 0;
+export const heroPower = () => S && S.power || 2;            // 3 = strong graphics chip, 2 = a normal laptop or phone, less = weak
 export const heroCalm = () => !S || S.born === 1 || scrollY > innerHeight * .25;       // nothing else is built while the sphere comes together
