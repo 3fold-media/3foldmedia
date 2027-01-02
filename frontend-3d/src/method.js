@@ -20,16 +20,19 @@ function cutAt(x, y, z) {
   CUT.forEach((p, i) => { const k = p[0] * u + p[1] * y + p[2] * v; if (k > .01 && p[3] / k < r) { r = p[3] / k; b = i; } });
   const p = CUT[b], a = w * 2 * K, c = Math.cos(a), n = Math.sin(a), pz = p[2] * s; return [r, p[0] * c - pz * n, p[1], p[0] * n + pz * c];
 }
-function stoneGeometry() {
+async function stoneGeometry() {
+  let t0 = performance.now(); const rest = async () => { if (performance.now() - t0 > 6) { await breath(); t0 = performance.now(); } };       // in small bites, so the page keeps moving
   let sd = 5; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
   const flats = []; for (let i = 0; i < 30; i++) { const y = 1 - 2 * (i + .5) / 30, a = i * 2.39996 + rnd() * .5, l = Math.sqrt(1 - y * y); flats.push([l * Math.cos(a), y, l * Math.sin(a), .93 + rnd() * .27]); }
+  await breath();
   const bump = (x, y, z) => Math.sin(x * 5 + y * 3) * Math.sin(y * 6 - z * 4) * Math.sin(z * 5 + x * 2);
   const g = new THREE.IcosahedronGeometry(1, 38), P = g.attributes.position, n = P.count, rk = new Float32Array(n), ct = new Float32Array(n), fc = new Float32Array(n * 3);
+  await breath();
   for (let i = 0; i < n; i++) {
-    const l = Math.hypot(P.getX(i), P.getY(i), P.getZ(i)), x = P.getX(i) / l, y = P.getY(i) / l, z = P.getZ(i) / l; P.setXYZ(i, x, y, z);
+    if (!(i % 400)) await rest(); const l = Math.hypot(P.getX(i), P.getY(i), P.getZ(i)), x = P.getX(i) / l, y = P.getY(i) / l, z = P.getZ(i) / l; P.setXYZ(i, x, y, z);
     let r = 9; for (const f of flats) { const k = f[0] * x + f[1] * y + f[2] * z; if (k > .01) r = Math.min(r, f[3] / k); } rk[i] = Math.min(r, 1.35) * (1.02 + .035 * bump(x * 2, y * 2, z * 2)); ct[i] = cutAt(x, y, z)[0] * 1.12;
   }
-  for (let i = 0; i < n; i += 3) { let x = 0, y = 0, z = 0; for (let k = 0; k < 3; k++) { x += P.getX(i + k); y += P.getY(i + k); z += P.getZ(i + k); } const c = cutAt(x / 3, y / 3, z / 3); for (let k = 0; k < 3; k++) fc.set(c.slice(1), (i + k) * 3); }
+  for (let i = 0; i < n; i += 3) { if (!(i % 600)) await rest(); let x = 0, y = 0, z = 0; for (let k = 0; k < 3; k++) { x += P.getX(i + k); y += P.getY(i + k); z += P.getZ(i + k); } const c = cutAt(x / 3, y / 3, z / 3); for (let k = 0; k < 3; k++) fc.set(c.slice(1), (i + k) * 3); }
   g.deleteAttribute("uv"); g.deleteAttribute("normal"); g.setAttribute("aRock", new THREE.BufferAttribute(rk, 1)); g.setAttribute("aCut", new THREE.BufferAttribute(ct, 1)); g.setAttribute("aF", new THREE.BufferAttribute(fc, 3)); return g;
 }
 /* every facet of the crystal as its own solid piece of glass, with exact edges and some thickness */
@@ -196,12 +199,12 @@ export function initMethod() {
   for (const n of ["pointerup", "pointercancel"]) cv.addEventListener(n, () => { px = null; });
   if (matchMedia("(hover:hover)").matches) pin.addEventListener("pointermove", e => { S.tx = e.clientX / innerWidth * 2 - 1; S.ty = e.clientY / innerHeight * 2 - 1; }, { passive: true });
 }
-function build() {
+async function build() {
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, 1, 60); cam.position.set(0, 0, 12);
   const eye = { value: cam.position }, orb = { value: heroPictures.orb }, blend = { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor };
   const U = { nz, eye, orb, PL: { value: TRACE.map(p => new THREE.Vector4(p[0], p[1], p[2], p[3])) }, cut: { value: 0 }, burst: { value: 0 }, scan: { value: 0 }, seek: { value: 1 }, lines: { value: 0 }, draw: { value: -2 }, time: { value: 0 }, rot: { value: new THREE.Matrix3() } };
   const stone = new THREE.Group(); scene.add(stone);
-  const rough = new THREE.Mesh(stoneGeometry(), new THREE.ShaderMaterial({ vertexShader: stoneV, fragmentShader: stoneF, uniforms: U })), shards = new THREE.Mesh(shardGeometry(), new THREE.ShaderMaterial({ vertexShader: shardV, fragmentShader: shardF, uniforms: U, side: THREE.DoubleSide, ...blend }));
+  const rough = new THREE.Mesh(await stoneGeometry(), new THREE.ShaderMaterial({ vertexShader: stoneV, fragmentShader: stoneF, uniforms: U })), shards = new THREE.Mesh(shardGeometry(), new THREE.ShaderMaterial({ vertexShader: shardV, fragmentShader: shardF, uniforms: U, side: THREE.DoubleSide, ...blend }));
   for (const m of [rough, shards]) { m.frustumCulled = false; m.renderOrder = 5; stone.add(m); }
   const mark = new THREE.Group(), pieces = []; scene.add(mark); let sd = 9; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
   const P = { flare: { value: 0 }, alpha: { value: 0 } };
@@ -243,7 +246,7 @@ export function paint(R, G, w, h, most = 1.6, x = 0, y = 0) {
 function prepare() {
   S.load = true; turn(async () => {
     try {
-      const R = renderer(), G = build(), all = [], see = [G.rough, G.shards, G.mark, G.chips]; await breath();
+      const R = renderer(), G = await build(), all = [], see = [G.rough, G.shards, G.mark, G.chips]; await breath();
       R.setRenderTarget(G.full); all.push(R.compileAsync(G.scene, G.cam)); G.quad.material = G.blur; all.push(R.compileAsync(G.qs, G.qc)); R.setRenderTarget(null); G.quad.material = G.comp; all.push(R.compileAsync(G.qs, G.qc));
       await Promise.all(all); await breath(); see.forEach(o => { o.visible = true; }); G.P.alpha.value = 1; G.cam.aspect = 1; G.cam.updateProjectionMatrix(); if (R.domElement.width < 64) R.setSize(64, 64, false); paint(R, G, 64, 64); S.G = G;
     } catch (e) { console.warn("3d", e); }
