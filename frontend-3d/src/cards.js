@@ -1,6 +1,7 @@
 /* Nine live 3D scenes for the service cards. They play slowly by themselves;
    scrolling down speeds them up, scrolling up plays them backwards. */
 import * as THREE from "three";
+import { free, turn, breath, picture as unpack } from "./turn.js";
 
 export const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const BASE = window.SCENE_BASE || "/static/Assets/Images/Services/scenes/", PACKS = window.SCENE_PACKS, V = "4";
@@ -24,31 +25,51 @@ const css = `
   .sd-scene canvas{opacity:0;transition:opacity .35s}.sd-scene canvas.is-on{opacity:1}
   .cc-eco-card__visual.is-scene canvas{opacity:0;transition:opacity .35s}.cc-eco-card__visual.is-scene canvas.is-on{opacity:1}`;
 
-let R = null, env = null, quality = 2, cards = [];
+let R = null, env = null, light = null, quality = 2, cards = [];
 export function renderer() {
   if (R) return R;
   R = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   R.domElement.addEventListener('webglcontextlost', () => { cards.forEach(c => c.cv.remove()); cards = []; });
-  R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.autoClear = false;
+  R.debug.checkShaderErrors = false; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.autoClear = false;
+  return R;
+}
+/* The studio light all scenes stand in. It is worked out once beforehand (window.__bake) and only loaded here,
+   because working it out takes a laptop up to a second. The old way stays as the spare. */
+function makeLight() {
   const s = new THREE.Scene(), glow = (x, y, z, w, h, k) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k, k), side: 2 }));
     m.position.set(x, y, z); m.lookAt(0, 0, 1.4); s.add(m);
   };
   s.background = new THREE.Color(.62, .62, .62);
   glow(-6.5, -5, 8.5, 3.4, 3.4, 13); glow(8, -4, 5, 2, 7, 4.5); glow(0, 3, 10, 9, 2.4, 4);
-  const p = new THREE.PMREMGenerator(R); env = p.fromScene(s, .012).texture; p.dispose();
-  return R;
+  const p = new THREE.PMREMGenerator(R); const t = p.fromScene(s, .012); p.dispose(); return t;
 }
-export const studio = () => { renderer(); return env; };
+window.__bake = () => {
+  renderer(); const o = makeLight().texture, n = o.image ? o.image.width || o.image[0].width : 256, out = [], q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { t: { value: o }, f: { value: 0 }, l: { value: 0 } }, vertexShader: "varying vec2 u;void main(){u=uv*2.-1.;gl_Position=vec4(position.xy,0.,1.);}",
+    fragmentShader: "varying vec2 u;uniform samplerCube t;uniform int f;uniform float l;void main(){vec3 d=f==0?vec3(1.,-u.y,-u.x):f==1?vec3(-1.,-u.y,u.x):f==2?vec3(u.x,1.,u.y):f==3?vec3(u.x,-1.,-u.y):f==4?vec3(u.x,-u.y,1.):vec3(-u.x,-u.y,-1.);gl_FragColor=textureLod(t,d,l);}" })); q.frustumCulled = false;
+  for (let l = 0; l < o.mipmaps.length; l++) for (let f = 0; f < 6; f++) { const m = n >> l, t = new THREE.WebGLRenderTarget(m, m, { type: THREE.HalfFloatType }), a = new Uint16Array(m * m * 4); q.material.uniforms.f.value = f; q.material.uniforms.l.value = l; R.setRenderTarget(t); R.render(q, new THREE.Camera()); R.readRenderTargetPixels(t, 0, 0, m, m, a); out.push(a); t.dispose(); }
+  return { n, levels: o.mipmaps.length, out };
+};
+export const studio = () => light = light || (async () => {
+  renderer();
+  try {
+    if (PACKS || !window.DecompressionStream) throw 0; const r = await fetch(`${BASE}studio.bin?v=1`); if (!r.ok) throw r.status;
+    const b = new Uint32Array(await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()), [n, levels] = b, sides = []; let at = 2;
+    for (let l = 0; l < levels; l++) { const m = n >> l, six = []; for (let f = 0; f < 6; f++, at += m * m) { const t = new THREE.DataTexture(b.subarray(at, at + m * m), m, m, THREE.RGBFormat, THREE.UnsignedInt5999Type); six.push(t); } sides.push(six); }
+    const t = new THREE.CubeTexture(sides[0], THREE.CubeReflectionMapping, THREE.ClampToEdgeWrapping, THREE.ClampToEdgeWrapping, THREE.LinearFilter, THREE.LinearMipmapLinearFilter, THREE.RGBFormat, THREE.UnsignedInt5999Type);
+    t.mipmaps = sides.slice(1).map(image => ({ image })); t.generateMipmaps = false; t.isPMREMTexture = true; t.needsUpdate = true; env = t;
+  } catch (e) { env = makeLight().texture; }
+  return env;
+})();
 async function bytes(name) {
   if (PACKS) return Uint8Array.from(atob(PACKS[name]), c => c.charCodeAt(0)).buffer;
   const r = await fetch(`${BASE}${name}.bin?v=${V}`); if (!r.ok) throw new Error(r.status); return r.arrayBuffer();
 }
-const picture = name => new Promise((ok, no) => new THREE.TextureLoader().load(PACKS ? window.SCENE_TEX[name] : `${BASE}${name}.tex.webp?v=${V}`, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; ok(t); }, 0, no));
+const picture = name => unpack(PACKS ? window.SCENE_TEX[name] : `${BASE}${name}.tex.webp?v=${V}`).then(t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; });
 
 async function build(name) {
   const buf = await bytes(name), len = new DataView(buf).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, len))), at = 4 + len;
-  renderer();
+  await studio(); await breath();
   const scene = new THREE.Scene(), geos = new Map(), mats = new Map(), moving = [];
   scene.environment = env; scene.environmentIntensity = .6;
   const col = new THREE.Color().setRGB(...H.c, THREE.LinearSRGBColorSpace);
@@ -102,35 +123,51 @@ function setup(el, idx) {
   cards.push(c); io.observe(box);
 }
 const io = new IntersectionObserver(es => es.forEach(e => {
-  const c = cards.find(c => c.box === e.target); c.near = e.isIntersecting; const r = e.boundingClientRect;
-  if (c.near && !c.s && !c.load) c.load = build(c.name).then(s => { c.s = s; }).catch(e => { console.warn("scene", c.name, e); });
+  const c = cards.find(c => c.box === e.target); c.near = e.isIntersecting;
 }), { rootMargin: "60% 0px" });
 
-function draw(c, w, h) {
+function draw(c, w, h, x = 0, y = 0) {
   // frame everything the scene ever shows, in the middle of the card
   const { s } = c, a = w / h, B = FIT[c.name], hw = (B[1] - B[0]) / 2 * 1.13, hh = (B[3] - B[2]) / 2 * 1.2, tall = Math.max(hh, hw / a);
   s.cam.fov = 2 * Math.atan(tall) * 180 / Math.PI; s.cam.aspect = a; s.cam.updateProjectionMatrix();
   s.cam.projectionMatrix.elements[8] = (B[0] + B[1]) / 2 / (tall * a); s.cam.projectionMatrix.elements[9] = (B[2] + B[3]) / 2 / tall;
   for (const m of s.moving) place(m, c.t);
-  R.setViewport(0, 0, w, h); R.setScissor(0, 0, w, h); R.setScissorTest(true); R.clear(); R.render(s.scene, s.cam);
+  R.setRenderTarget(null); R.setViewport(x, y, w, h); R.setScissor(x, y, w, h); R.setScissorTest(true); R.clear(); R.render(s.scene, s.cam);
+}
+// one scene at a time, and every shader is ready before it is shown, so building them is never felt while scrolling
+function next() {
+  const near = cards.find(c => c.near && !c.s && !c.load), c = near || (quality >= 1.5 && cards.find(c => !c.s && !c.load)); if (!c || !free(near)) return; c.load = true;
+  turn(async () => { try { const s = await build(c.name); await breath(); renderer().setRenderTarget(null); await renderer().compileAsync(s.scene, s.cam); c.s = s; } catch (e) { console.warn("scene", c.name, e); } });
 }
 export function cardsFrame(dt, speed) {
-  let active = 0;
+  let active = 0; const todo = []; next();
   for (const c of cards) {
     if (!c.near || !c.s) continue;
-    const r = c.box.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) continue; active++;
+    const r = c.box.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) continue; active++; c.due = (c.due || 0) + dt;
     const end = speed >= 0 ? 1 : 0;
     if (c.t !== end) { c.t = Math.max(0, Math.min(1, c.t + dt * speed / SECONDS)); c.wait = 0; }
     else if ((c.wait += dt * Math.max(Math.abs(speed), .5)) > HOLD) {     // melt the last picture into the next round, in either direction
       c.old = c.old || document.createElement("canvas"); c.old.width = c.cv.width; c.old.height = c.cv.height; c.old.getContext("2d").drawImage(c.cv, 0, 0);
       c.t = 1 - end; c.wait = 0; c.fade = 1;
     }
-    const d = Math.min(devicePixelRatio || 1, quality), w = Math.round(c.box.clientWidth * d), h = Math.round(c.box.clientHeight * d); if (!w || !h) continue;
-    if (c.cv.width !== w || c.cv.height !== h) { c.cv.width = w; c.cv.height = h; }
-    const D = R.domElement; if (D.width < w || D.height < h) { R.setPixelRatio(1); R.setSize(Math.max(D.width, w), Math.max(D.height, h), false); }
-    draw(c, w, h); c.cx.globalAlpha = 1; c.cx.drawImage(D, 0, D.height - h, w, h, 0, 0, w, h);
-    if (c.fade > 0) { c.fade = Math.max(0, c.fade - dt / FADE); c.cx.globalAlpha = c.fade * c.fade * (3 - 2 * c.fade); c.cx.drawImage(c.old, 0, 0, w, h); }
-    c.cv.classList.add("is-on");
+    const d = Math.min(devicePixelRatio || 1, 2, quality < 1.5 ? 1.25 : 2), w = Math.round(c.box.clientWidth * d), h = Math.round(c.box.clientHeight * d); if (!w || !h) continue;
+    if (c.cv.width !== w || c.cv.height !== h) { c.cv.width = w; c.cv.height = h; c.drawn = -1; }
+    if (c.drawn === c.t && !(c.fade > 0)) continue;                       // nothing moved, the picture is still right
+    if (c.drawn >= 0 && Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) < r.height * .08) continue;      // only a sliver is on screen
+    todo.push([c, w, h]);
+  }
+  // a normal laptop draws three cards in each picture and takes turns when more are on screen, so scrolling always stays smooth
+  const most = quality > 2 ? 9 : quality >= 2 ? 3 : quality >= 1.5 ? 2 : 1; if (todo.length > most) { todo.sort((a, b) => (b[0].drawn < 0) - (a[0].drawn < 0) || b[0].due - a[0].due); todo.length = most; }
+  if (!todo.length) return active;
+  // all cards on screen are drawn side by side in one go and then copied out: one copy instead of one for each
+  const wide = Math.max(R.domElement.width, 2048, ...todo.map(t => t[1])); let x = 0, y = 0, row = 0;
+  for (const t of todo) { if (x + t[1] > wide) { x = 0; y += row; row = 0; } t.push(x, y); x += t[1]; row = Math.max(row, t[2]); }
+  const D = R.domElement, tall = y + row; if (D.width < wide || D.height < tall) { R.setPixelRatio(1); R.setSize(Math.max(D.width, wide), Math.max(D.height, tall), false); }
+  for (const [c, w, h, x, y] of todo) draw(c, w, h, x, y);
+  for (const [c, w, h, x, y] of todo) {
+    c.cx.globalAlpha = 1; c.cx.drawImage(D, x, D.height - y - h, w, h, 0, 0, w, h);
+    if (c.fade > 0) { c.fade = Math.max(0, c.fade - c.due / FADE); c.cx.globalAlpha = c.fade * c.fade * (3 - 2 * c.fade); c.cx.drawImage(c.old, 0, 0, w, h); }
+    c.cv.classList.add("is-on"); c.drawn = c.t; c.due = 0;
   }
   return active;
 }

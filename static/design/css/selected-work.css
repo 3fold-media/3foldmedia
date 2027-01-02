@@ -232,3 +232,12 @@
         border-radius: 22px;
     }
 }
+
+/* every part that moves on its own gets its own layer, so sliding only moves pictures and paints nothing */
+.sw-strip.is-live .sw-picture img,
+.sw-strip.is-live .sw-text span,
+.sw-strip.is-live .sw-text p,
+.sw-strip.is-live .sw-post,
+.sw-strip.is-live .sw-insta {
+    will-change: transform;
+}

@@ -1073,3 +1073,7 @@ body.fm-inner {
 .fm-inner .work-hero p {
     margin-inline: auto;
 }
+
+.fm-inner .blog-empty h2 {
+    color: #14131c;
+}

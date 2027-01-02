@@ -86,14 +86,23 @@ body {
   line-height: 1.65;
   color: var(--text-primary);
   background-color: var(--bg-primary);
-  background-image:
-    radial-gradient(900px 480px at 82% -10%, rgba(0, 123, 255, 0.10), transparent 62%),
-    radial-gradient(700px 420px at -5% 12%, rgba(0, 200, 255, 0.06), transparent 62%);
-  background-attachment: fixed;
-  background-repeat: no-repeat;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+}
+
+/* the soft blue light behind every page, on a layer of its own so scrolling never has to paint it again */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(900px 480px at 82% -10%, rgba(0, 123, 255, 0.10), transparent 62%),
+    radial-gradient(700px 420px at -5% 12%, rgba(0, 200, 255, 0.06), transparent 62%);
+  background-repeat: no-repeat;
+  will-change: transform;
 }
 
 h1, h2, h3, h4 {
@@ -268,9 +277,7 @@ input, textarea, select, [contenteditable] {
     backdrop-filter var(--dur-base) var(--ease);
 }
 .site-header.is-scrolled {
-  background: rgba(5, 8, 14, 0.85);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
+  background: rgba(5, 8, 14, 0.94);
   border-bottom-color: var(--border);
 }
 
