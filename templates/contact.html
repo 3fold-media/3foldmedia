@@ -166,16 +166,31 @@
 
           <label for="phone">WhatsApp number <span aria-hidden="true">*</span></label>
 
-          <input id="phone"
-                 name="phone"
-                 type="tel"
-                 inputmode="tel"
-                 placeholder="050 000 0000"
-                 autocomplete="tel"
-                 pattern="[0-9+() .\-]{7,25}"
-                 title="Enter a phone number, for example 050 000 0000"
-                 maxlength="25"
-                 required />
+          <div class="phone-row">
+
+            <input id="phoneCode"
+                   type="tel"
+                   inputmode="tel"
+                   value="+971"
+                   aria-label="Country code"
+                   autocomplete="tel-country-code"
+                   pattern="\+?[0-9 ]{1,6}"
+                   title="Country code, for example +971"
+                   maxlength="6"
+                   required />
+
+            <input id="phone"
+                   name="phone"
+                   type="tel"
+                   inputmode="tel"
+                   placeholder="50 000 0000"
+                   autocomplete="tel-national"
+                   pattern="[0-9+() .\-]{5,25}"
+                   title="Your number, for example 50 000 0000"
+                   maxlength="25"
+                   required />
+
+          </div>
 
         </div>
 

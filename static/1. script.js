@@ -378,18 +378,40 @@
     };
 
 
-    /* One way of writing every number. UAE numbers work without +971 */
+    /* The country code sits in its own box: +971, unless the visitor changes it */
+
+    const codeBox = $('#phoneCode');
+
+    const readCode = () => codeBox.value.replace(/\D/g, '').replace(/^0+/, '');
+
+    const showCode = () => {
+
+      const code = readCode() || '971';
+
+      codeBox.value = '+' + code;
+      form.elements.phone.placeholder = code === '971' ? '50 000 0000' : 'Your number';
+
+    };
+
+    codeBox.addEventListener('focus', () => codeBox.select());
+    codeBox.addEventListener('blur', showCode);
+    form.addEventListener('reset', () => setTimeout(showCode));
 
     const fullNumber = (text) => {
 
-      const plus = /^\s*(\+|00)/.test(text);
-      let digits = text.replace(/\D/g, '').replace(/^00/, '');
+      const whole = /^\s*(\+|00)/.test(text);       // typed with its own country code
+      const code = readCode() || '971';
+      let digits = text.replace(/\D/g, '').replace(/^0+/, '');
 
-      if (digits.startsWith('971')) digits = '971' + digits.slice(3).replace(/^0+/, '');
-      else if (!plus && /^0?(5\d{8}|[2-9]\d{7})$/.test(digits)) digits = '971' + digits.replace(/^0+/, '');
-      else if (!plus && digits.length < 11) return '';
+      if (!whole && !(code === '971' && /^971\d{8,9}$/.test(digits))) digits = code + digits;
 
-      if (digits.startsWith('971') && !/^971(5\d{8}|[2-9]\d{7})$/.test(digits)) return '';
+      if (digits.startsWith('971')) {
+
+        digits = '971' + digits.slice(3).replace(/^0+/, '');
+
+        if (!/^971(5\d{8}|[2-9]\d{7})$/.test(digits)) return '';
+
+      }
 
       return digits.length >= 8 && digits.length <= 15 ? '+' + digits : '';
 
@@ -452,7 +474,7 @@
 
       if (!payload.phone) {
 
-        setStatus('Please check your WhatsApp number, for example 050 000 0000.', 'error');
+        setStatus(codeBox.value === '+971' ? 'Please check your number, for example 50 000 0000.' : 'Please check your country code and number.', 'error');
 
         form.elements.phone.focus();
 

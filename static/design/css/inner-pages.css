@@ -1084,3 +1084,15 @@ body.fm-inner {
     text-decoration: underline;
     text-underline-offset: 3px;
 }
+
+/* country code in its own box, next to the number */
+.fm-inner .phone-row {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 8px;
+}
+
+.fm-inner .contact-form #phoneCode {
+    padding-inline: 8px;
+    text-align: center;
+}
