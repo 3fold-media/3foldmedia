@@ -98,7 +98,7 @@ function blocks(it) {
     return { a, b, h: new THREE.Vector3(...h), at: new THREE.Vector3(Math.cos(an) * r, .5, Math.sin(an) * r * .8), turn: rnd(i + 8) * 3, spin: [Math.round(rnd(i + 1) * 4 - 2) * Math.PI / 2 || Math.PI / 2, 0, Math.round(rnd(i + 2) * 4 - 2) * Math.PI / 2], late: rnd(i + 3) * .16, lit: 0 };
   });
   it.hit = -9; it.touch = (x, y, first) => { if (!first) return; it.hit = it.t; it.from = x; driveSound("blocks", "run", .8); };
-  return { scene, Hu: 5.3, Wu: 6.9, glow: .75, high: .42, aim: 1.0, cues: [[.12, "tumble", .8], [.48, "snap", .9]], pose(p, t) {
+  return { scene, Hu: 5.7, Wu: 7.2, glow: .75, high: .42, aim: .92, cues: [[.12, "tumble", .8], [.48, "snap", .9]], pose(p, t) {
     const done = ss(.86, .98, p), zoom = mix(.8, .94, ss(.45, .9, p)); all.scale.set(zoom, zoom, zoom); low.scale.set(zoom, -zoom, zoom);
     all.rotation.y = low.rotation.y = Math.PI / 4 * ss(.4, .9, p) + it.mx * .35 + Math.sin(t * .35) * .12 + it.spin;
     list.forEach((c, i) => {

@@ -240,7 +240,7 @@ export function initHero() {
       const W = Math.round(w * d), H = Math.round(h * d); if (cv.width !== W || cv.height !== H) { R.setPixelRatio(1); R.setSize(W, H, false); } const ss = Math.min(2, Math.max(.62, Math.sqrt(S.budget / (W * H)))); full.setSize(Math.round(W * ss), Math.round(H * ss)); comp.uniforms.px.value.set(1 / full.width, 1 / full.height); const a = Math.ceil(W / 4), b = Math.ceil(H / 4); b1.setSize(a, b); b2.setSize(a, b); b3.setSize(a >> 2, b >> 2); b4.setSize(a >> 2, b >> 2);
       // centre and radius of the shape, in pixels; the whole shape stays below the menu
       if (S.vw !== vw) { const nav = document.querySelector(".site-header"); S.vw = vw; S.nav = Math.max(72, Math.min(130, nav ? nav.getBoundingClientRect().bottom + 18 : 104)); } const top = S.nav, room = h - top - 26;
-      const [cx, cy, rad] = vw <= 640 ? [w * .5, 240, Math.min(w * .41, 160)] : vw <= 1024 ? [w * .7, Math.max(h * .46, top + Math.min(w * .33, h * .36) * 1.06), Math.min(w * .33, h * .36)] : [w * .715, top + room * .5, Math.min(room * .47, w * .245)];
+      const [cx, cy, rad] = vw <= 640 ? [w * .5, 240, Math.min(w * .41, 160)] : vw <= 1024 ? [w * .74, Math.max(h * .46, top + Math.min(w * .23, h * .36) * 1.06), Math.min(w * .23, h * .36)] : [w * .715, top + room * .5, Math.min(room * .47, w * .245)];
       const k = rad / 335, fw = 1280 * k, fh = 720 * k; cam.aspect = 16 / 9; cam.setViewOffset(fw, fh, fw / 2 - cx, fh / 2 - cy, w, h);
       S.ctr.set(cx / w, 1 - cy / h); comp.uniforms.asp.value = w / h; comp.uniforms.m.value.set(1 - (cy + rad * .84) / h, rad / h, 0, 0); S.px = [cx, cy, rad]; label.style.left = cx + 'px'; label.style.top = Math.min(cy + rad * (vw <= 640 ? 1 : 1.02), h - 24) + 'px'; label.style.transform = '';
     },
