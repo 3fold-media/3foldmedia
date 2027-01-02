@@ -39,7 +39,7 @@ vec3 tint(vec3 p){float a=atan(p.y,p.x);vec3 c=vec3(.95,.25,.95);
  c=mix(c,vec3(.45,.35,1.),smoothstep(.6,0.,abs(a-.75)));return c*c;}
 `;
 // opening: every piece of glass flies in, turning, and lands in its place. Colours are worked out for the final place, so nothing jumps
-const glassV = `varying vec3 vN,vP;varying vec2 vU;varying vec3 vO;attribute vec2 q;attribute vec3 aC;attribute vec4 aR;uniform float born,sway;
+const glassV = `varying vec3 vN,vP;varying vec2 vU;varying vec3 vO;attribute vec2 q;attribute vec3 aC;attribute vec4 aR;uniform float born,sway,side;
 vec3 spinV(vec3 v,vec3 k,float a){float c=cos(a),s=sin(a);return v*c+cross(k,v)*s+k*dot(k,v)*(1.-c);}
 void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vec3 n=mat3(modelMatrix)*normal;vU=q;vO=vec3(0.,0.,1.);
  if(born<1.){vec3 c=(modelMatrix*vec4(aC,1.)).xyz,ax=normalize(aR.xyz+vec3(.001,.002,.003));
@@ -47,7 +47,8 @@ void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vec3 n=mat3(modelMatri
   float turn=e*(2.6+sway*(.35+.5*aR.w));vec3 o=spinV((w.xyz-c)*(1.-.3*e),ax,turn);n=spinV(n,ax,turn);
   vec3 far=normalize(vec3(c.xy,0.)+aR.xyz*1.2)*(4.2+3.3*abs(aR.y))+vec3(0.,0.,aR.z*3.);
   c=spinV(c+far*e,vec3(0.,0.,1.),e*(1.9+sway*.09));w=vec4(c+o,1.);vO=vec3(e,smoothstep(.8,1.,x)*smoothstep(1.34,1.,x),smoothstep(0.,.1,born));}
- vN=normalize(n);gl_Position=projectionMatrix*viewMatrix*w;}`;
+ vN=normalize(n);gl_Position=projectionMatrix*viewMatrix*w;
+ if(vP.z*side<-.16)gl_Position=vec4(3.,3.,3.,1.);}`;      // the half that is not wanted now is dropped before any pixel is worked out
 // cut a grid surface into irregular pieces: each triangle joins the nearest of a set of scattered seeds
 function shatter(g, cols, cu, cv, wrap) {
   let sd = 11; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647, ix = g.index.array, P = g.attributes.position.array, W = cols + 1, rows = P.length / 3 / W - 1;
@@ -72,10 +73,14 @@ void main(){ if((vP.z)*side<0.)discard; vec3 v=normalize(vP-eye),n=normalize(vN)
  vec3 lit=room(r);
  // what you see through the glass is the film's own picture, bent by the surface
  vec2 look=vP.xy*vec2(1.,.97)+t.xy*.32+n.xy*.16; look*=min(1.,2.75/max(length(look),.001));
- vec3 g=shot(look),g2=shot(vP.xy*.86-n.xy*.55+vec2(flow-.5)*.7);
- vec3 sheen=.5+.5*cos(6.283*(f*1.35+flow*.35+vec3(0.,.33,.67)));
+ vec3 g=shot(look);g=g*g*1.1+g*.45;
+#ifdef INSIDE
+ vec3 c=g*1.35+g*g*.4+T*(.06+.12*flow)+lit*lit*F*.2+T*F*.35;     // the inner wall is only seen through the outer one
+#else
+ vec3 g2=shot(vP.xy*.86-n.xy*.55+vec2(flow-.5)*.7),sheen=.5+.5*cos(6.283*(f*1.35+flow*.35+vec3(0.,.33,.67)));
  float w1=fract(n3(vec3(ua*1.35+9.+t.xy*.6,vU.y*1.1+t.z))*2.6+vU.y*.25),fold=pow(w1,3.)*smoothstep(1.,.955,w1);
- g=g*g*1.1+g*.45;vec3 c=g*1.35+g2*g2*.5+T*(.015+.4*fold)+lit*lit*F*.2+glint(r)*(.05+F*.6)+T*sheen*F*.7;
+ vec3 c=g*1.35+g2*g2*.5+T*(.015+.4*fold)+lit*lit*F*.2+glint(r)*(.05+F*.6)+T*sheen*F*.7;
+#endif
  c*=1.-.6*smoothstep(.6,.74,e)*smoothstep(.93,.86,e);
  // the bright line along the edge never gets thinner than a pixel, so it stays a clean line
  float lw=max(.035,fwidth(vU.y)*1.3),ln=smoothstep(lw,0.,abs(e-.93))*sqrt(.035/lw),spark=n3(vec3(ua*4.,vP.y));
@@ -84,7 +89,9 @@ void main(){ if((vP.z)*side<0.)discard; vec3 v=normalize(vP-eye),n=normalize(vN)
  c+=(T*.35+vec3(.16,.3,1.)*.5)*vO.x*(.25+1.6*f*f)+mix(T,vec3(.6,.8,1.),.6)*vO.y*(.35+1.4*rim+1.6*ln);   // flying pieces glow, and each one flashes softly as it lands
  float d=length(vP);c+=vec3(.55,.75,1.)*flare*.4*exp(-d*d*.7)*(.35+.65*abs(dot(n,normalize(vP))));
  float a=mix(.72,.45,back)+.25*F;c*=mix(1.,.42,back);if(side<0.){c*=.6;}
- c=c/(1.+.05*max(c.r,max(c.g,c.b)));gl_FragColor=vec4(c,a)*vO.z;}`;
+ c=c/(1.+.05*max(c.r,max(c.g,c.b)));
+ // the outline fades over one pixel, which keeps it smooth without costly multisampling
+ float nv=abs(dot(n,v));gl_FragColor=vec4(c,a)*vO.z*smoothstep(0.,max(fwidth(nv)*1.6,.0001),nv);}`;
 const ballF = `precision highp float;varying vec3 vN,vP,vO;uniform float flare,time;uniform vec3 eye;uniform mat3 spin;uniform sampler2D film;${NOISE}
 void main(){vec3 v=normalize(vP-eye),n=normalize(vN);float k=abs(dot(n,v)),f=1.-k;
  vec3 t=refract(v,n,.72),r=reflect(v,n),q=spin*n;
@@ -95,7 +102,7 @@ void main(){vec3 v=normalize(vP-eye),n=normalize(vN);float k=abs(dot(n,v)),f=1.-
  float bar=exp(-pow(dot(n.xy,normalize(vec2(.45,.9)))*3.2,2.));
  c+=flare*(vec3(.85,.7,1.)*(.18*k+1.3*bar*k)+vec3(.55,.85,1.)*2.6*pow(f,3.));
  c*=1.-.8*smoothstep(.42,.9,k);   // the middle is clear, so the 3F inside can be seen
- c+=vec3(.3,.45,1.)*(vO.x*.35+vO.y*.5)*(.2+f);gl_FragColor=vec4(c,mix(.82,.96,f))*vO.z;}`;
+ c+=vec3(.3,.45,1.)*(vO.x*.35+vO.y*.5)*(.2+f);gl_FragColor=vec4(c,mix(.82,.96,f))*vO.z*smoothstep(0.,max(fwidth(k)*1.6,.0001),k);}`;
 // the 3F inside the sphere, cut like a diamond: every small facet bends the studio lights its own way
 const gemV = `varying vec3 vP,vL,vN;void main(){vL=position;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`;
 const gemF = `precision highp float;varying vec3 vP,vL,vN;uniform vec3 eye;uniform float flare,back;${NOISE}
@@ -116,7 +123,7 @@ void main(){vec3 n=normalize(cross(dFdx(vP),dFdy(vP)));vec3 v=normalize(vP-eye);
  vec3 c=vec3(.75,.5,.85)*(.1+.5*pow(f,2.))+room(r)*.3+vec3(1.,.8,.95)*smoothstep(.5,.95,n3(n*3.+vP*.4))*.8;gl_FragColor=vec4(c,.8);}`;
 const quadV = `varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}`;
 
-function ribbon(curve, half, thick, twist, N = 420, M = 20) {
+function ribbon(curve, half, thick, twist, N = 320, M = 14) {
   const P = [], q = [], ix = [], pts = [], up = new THREE.Vector3(0, 0, 1);
   for (let i = 0; i <= N; i++) {
     const t = i / N * Math.PI * 2, c = curve(t), T = curve(t + .004).sub(curve(t - .004)).normalize();
@@ -172,8 +179,8 @@ export function initHero() {
     [B, t => { const r = 2.3 + .14 * Math.cos(3 * t + .4); return new THREE.Vector3(r * Math.cos(t), r * Math.sin(t), .2 * Math.sin(3 * t)); }, .2, .05, t => .35 + .5 * Math.sin(2 * t), 18, 2]];
   const parts = [], whole = g => { const n = g.attributes.position.count; g.setAttribute("aC", new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute("aR", new THREE.BufferAttribute(new Float32Array(n * 4), 4)); return g; };
   B.rotation.order = 'ZXY';
-  for (const [G, curve, half, thick, twist, cu, cv2] of shapes) { const g = shatter(ribbon(curve, half, thick, twist, 560, 28), 28, cu, cv2, true), calm = whole(ribbon(curve, half, thick, twist)); for (const side of [-1, 1]) for (const back of [1, 0]) {
-    const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: glassV, fragmentShader: glassF, side: back ? THREE.BackSide : THREE.FrontSide, depthWrite: !back, uniforms: { ...U, film, side: { value: side }, back: { value: back } }, ...blend }));
+  for (const [G, curve, half, thick, twist, cu, cv2] of shapes) { const g = shatter(ribbon(curve, half, thick, twist, 420, 24), 24, cu, cv2, true), calm = whole(ribbon(curve, half, thick, twist)); for (const side of [-1, 1]) for (const back of [1, 0]) {
+    const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: glassV, fragmentShader: glassF, defines: back ? { INSIDE: 1 } : {}, side: back ? THREE.BackSide : THREE.FrontSide, depthWrite: !back, uniforms: { ...U, film, side: { value: side }, back: { value: back } }, ...blend }));
     m.renderOrder = (side < 0 ? 0 : 10) + (back ? 0 : 1); m.frustumCulled = false; G.add(m); parts.push([m, g, calm]);
   } }
   const spin = { value: new THREE.Matrix3() }, ballG = shatter(new THREE.SphereGeometry(.98, 96, 72), 96, 6, 9, false), ball = new THREE.Mesh(ballG, new THREE.ShaderMaterial({ vertexShader: glassV, fragmentShader: ballF, uniforms: { ...U, spin, film: orb }, ...blend })); ball.renderOrder = 5; scene.add(ball); parts.push([ball, ballG, whole(new THREE.SphereGeometry(.98, 72, 48))]);
@@ -186,25 +193,31 @@ export function initHero() {
     const m = new THREE.Mesh(rockG, rockM); m.scale.set(s * .42, s, s * .36); m.rotation.set(rnd() * 6, rnd() * 6, -.7 + rnd()); m.renderOrder = z < 0 ? 2 : 12; m.userData = { h: new THREE.Vector3(x, y, z), w: .2 + rnd() * .5, o: rnd() * 6 }; rocks.push(m); C.add(m);
   }
   // cheap bloom + floor reflection
-  const opt = { type: THREE.HalfFloatType, depthBuffer: false }, small = { format: THREE.RGBFormat, type: THREE.UnsignedInt101111Type }, full = new THREE.WebGLRenderTarget(4, 4, { ...small, samples: 4 }); Object.assign(opt, small); const b1 = new THREE.WebGLRenderTarget(4, 4, opt), b2 = new THREE.WebGLRenderTarget(4, 4, opt), b3 = new THREE.WebGLRenderTarget(4, 4, opt), b4 = new THREE.WebGLRenderTarget(4, 4, opt);
+  const opt = { type: THREE.HalfFloatType, depthBuffer: false }, small = { format: THREE.RGBFormat, type: THREE.UnsignedInt101111Type }, full = new THREE.WebGLRenderTarget(4, 4, { ...small, samples: 0 }); Object.assign(opt, small); const b1 = new THREE.WebGLRenderTarget(4, 4, opt), b2 = new THREE.WebGLRenderTarget(4, 4, opt), b3 = new THREE.WebGLRenderTarget(4, 4, opt), b4 = new THREE.WebGLRenderTarget(4, 4, opt);
   const qs = new THREE.Scene(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), qc = new THREE.Camera(); quad.frustumCulled = false; qs.add(quad);
   const mat = (f, u) => new THREE.ShaderMaterial({ vertexShader: quadV, fragmentShader: "precision highp float;varying vec2 u;" + f, uniforms: u, depthTest: false, depthWrite: false });
   const blur = mat(`uniform sampler2D t;uniform vec2 d;void main(){vec4 c=texture2D(t,u)*.204;c+=(texture2D(t,u+d*1.407)+texture2D(t,u-d*1.407))*.304;c+=(texture2D(t,u+d*3.294)+texture2D(t,u-d*3.294))*.094;gl_FragColor=vec4(min(c.rgb,vec3(6.)),1.);}`, { t: { value: null }, d: { value: new THREE.Vector2() } });
-  const comp = mat(`uniform sampler2D a,b,c;uniform vec4 m;uniform vec2 ctr;uniform float flare,ring,asp;uniform vec2 px;
+  const comp = mat(`uniform sampler2D a,b,c;uniform vec4 m;uniform vec2 ctr;uniform float flare,ring,asp,soft;uniform vec2 px;
    vec3 T(vec2 o){vec3 c=texture2D(a,u+o*px).rgb;return c/(1.+max(c.r,max(c.g,c.b)));}
    float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-   void main(){vec3 k=(T(vec2(.125,.375))+T(vec2(-.375,.125))+T(vec2(-.125,-.375))+T(vec2(.375,-.125)))*.25,wd=(T(vec2(1.1,0.))+T(vec2(-1.1,0.))+T(vec2(0.,1.1))+T(vec2(0.,-1.1)))*.25;
-   k=clamp(k+(k-wd)*.45,0.,.93);vec3 s=k/(1.-max(k.r,max(k.g,k.b)))+texture2D(b,u).rgb*.08+texture2D(c,u).rgb*.035;
+   float Y(vec3 c){return dot(c,vec3(.3,.59,.11));}
+   void main(){vec3 g1=texture2D(b,u).rgb,g2=texture2D(c,u).rgb;
+   if(max(g1.r+g1.g+g1.b,g2.r+g2.g+g2.b)<.0015&&ring<.001&&flare<.01){gl_FragColor=vec4(0.,0.,0.,1.);return;}      // most of the screen is plain black
+   // smooth out stair steps along edges, then sharpen a little
+   vec3 k=T(vec2(0.)),nw=T(vec2(-.5,.5)*soft),ne=T(vec2(.5,.5)*soft),sw=T(vec2(-.5,-.5)*soft),se=T(vec2(.5,-.5)*soft);float a1=Y(nw),a2=Y(ne),a3=Y(sw),a4=Y(se),ym=Y(k),lo=min(ym,min(min(a1,a2),min(a3,a4))),hi=max(ym,max(max(a1,a2),max(a3,a4)));
+   if(hi-lo>.06*soft&&soft>.5){vec2 d=vec2((a3+a4)-(a1+a2),(a1+a3)-(a2+a4));d=clamp(d/(min(abs(d.x),abs(d.y))+max((a1+a2+a3+a4)*.03,.008)),-4.,4.);vec3 q1=.5*(T(d*-.167)+T(d*.167)),q2=q1*.5+.25*(T(d*-.5)+T(d*.5));float y2=Y(q2);k=(y2<lo||y2>hi)?q1:q2;}
+   else{vec3 wd=(nw+ne+sw+se)*.25;k=clamp(k+(k-wd)*.55,0.,.93);}
+   k=min(k,.93);vec3 s=k/(1.-max(k.r,max(k.g,k.b)))+g1*.08+g2*.035;
    vec2 p=(u-ctr)*vec2(asp,1.);float r=length(p);
    s+=vec3(.12,.2,1.)*flare*(exp(-abs(p.y)*90.)*exp(-abs(p.x)*2.2)*.35+exp(-r*7.)*.07);
    s+=vec3(.45,.55,1.)*exp(-pow((r-ring*1.1)*22.,2.))*.35*smoothstep(1.,.05,ring)*step(.001,ring);
    // soft pool of light underneath, with no edge anywhere
-   float dy=(m.x-m.y*.12-u.y)/m.y; vec3 q=vec3(0.);for(int i=-3;i<=3;i++){q+=texture2D(c,vec2(u.x,m.x+m.y*(.35+float(i)*.09))).rgb;}
-   s+=q/7.*.05*exp(-dy*dy*22.)*exp(-pow((u.x-ctr.x)*asp/m.y,2.)*.9);
+   float dy=(m.x-m.y*.12-u.y)/m.y; float pool=exp(-dy*dy*22.)*exp(-pow((u.x-ctr.x)*asp/m.y,2.)*.9);if(pool>.02){vec3 q=vec3(0.);for(int i=-3;i<=3;i++){q+=texture2D(c,vec2(u.x,m.x+m.y*(.35+float(i)*.09))).rgb;}
+   s+=q/7.*.05*pool;}
    s*=.46;s=clamp(s*(2.51*s+.03)/(s*(2.43*s+.59)+.14),0.,1.);s=pow(s,vec3(1./2.2));s*=smoothstep(0.,.07,u.y);
    s=max(s-.012,0.)/.988;   // true black around the shape
    gl_FragColor=vec4(s+(h(u*917.)-.5)/255.,1.);}`,
-    { a: { value: full.texture }, b: { value: b2.texture }, c: { value: b4.texture }, m: { value: new THREE.Vector4() }, ctr: { value: new THREE.Vector2() }, flare: U.flare, ring: { value: 0 }, asp: { value: 1 }, px: { value: new THREE.Vector2() } });
+    { a: { value: full.texture }, b: { value: b2.texture }, c: { value: b4.texture }, m: { value: new THREE.Vector4() }, ctr: { value: new THREE.Vector2() }, flare: U.flare, ring: { value: 0 }, asp: { value: 1 }, px: { value: new THREE.Vector2() }, soft: { value: 1 } });
   const pass = (m, to) => { quad.material = m; R.setRenderTarget(to); R.render(qs, qc); };
 
   const add = (c, t) => { const e = document.createElement("div"); e.className = c; e.textContent = t; e.setAttribute("aria-hidden", "true"); hero.append(e); return e; };
@@ -224,7 +237,7 @@ export function initHero() {
     size() {
       const w = cv.clientWidth, h = cv.clientHeight, d = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3.7e6 / Math.max(1, w * h))), vw = innerWidth; if (!w || !h || (S.w === w * d && S.h === h * d && S.at === S.budget)) return; S.w = w * d; S.h = h * d; S.at = S.budget;
       // the picture on the page always has every pixel of the screen; only the drawing behind it gets finer or coarser
-      const W = Math.round(w * d), H = Math.round(h * d); if (cv.width !== W || cv.height !== H) { R.setPixelRatio(1); R.setSize(W, H, false); } const ss = Math.min(2, Math.max(.62, Math.sqrt(S.budget / (W * H)))); full.setSize(Math.round(W * ss), Math.round(H * ss)); comp.uniforms.px.value.set(1 / W, 1 / H); const a = Math.ceil(W / 4), b = Math.ceil(H / 4); b1.setSize(a, b); b2.setSize(a, b); b3.setSize(a >> 2, b >> 2); b4.setSize(a >> 2, b >> 2);
+      const W = Math.round(w * d), H = Math.round(h * d); if (cv.width !== W || cv.height !== H) { R.setPixelRatio(1); R.setSize(W, H, false); } const ss = Math.min(2, Math.max(.62, Math.sqrt(S.budget / (W * H)))); full.setSize(Math.round(W * ss), Math.round(H * ss)); comp.uniforms.px.value.set(1 / full.width, 1 / full.height); const a = Math.ceil(W / 4), b = Math.ceil(H / 4); b1.setSize(a, b); b2.setSize(a, b); b3.setSize(a >> 2, b >> 2); b4.setSize(a >> 2, b >> 2);
       // centre and radius of the shape, in pixels; the whole shape stays below the menu
       if (S.vw !== vw) { const nav = document.querySelector(".site-header"); S.vw = vw; S.nav = Math.max(72, Math.min(130, nav ? nav.getBoundingClientRect().bottom + 18 : 104)); } const top = S.nav, room = h - top - 26;
       const [cx, cy, rad] = vw <= 640 ? [w * .5, 240, Math.min(w * .41, 160)] : vw <= 1024 ? [w * .7, Math.max(h * .46, top + Math.min(w * .33, h * .36) * 1.06), Math.min(w * .33, h * .36)] : [w * .715, top + room * .5, Math.min(room * .47, w * .245)];
@@ -268,7 +281,7 @@ export function initHero() {
     ready = 1; S.size(); R.setRenderTarget(full);
     const go = () => {
       const g = R.getContext(), px = new Uint8Array(4), time = b => { S.budget = b; S.size(); const one = () => { draw(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); }; one(); const t = performance.now(); one(); one(); return (performance.now() - t) / 2; };
-      born.value = 1; gem.visible = true; try { const lo = 5e5, hi = 1.7e6, a = time(lo), b = a > 28 ? a * 2 : time(hi), per = Math.max(1e-7, (b - a) / (hi - lo)); S.test = [+a.toFixed(1), +b.toFixed(1)]; S.budget = Math.max(5e5, Math.min(6.2e6, lo + (10 - a) / per)); } catch (e) { S.budget = 1e6; } ready = 2;
+      born.value = 1; gem.visible = true; try { const lo = 5e5, hi = 1.7e6, a = time(lo), b = a > 28 ? a * 2 : time(hi), per = Math.max(1e-7, (b - a) / (hi - lo)); S.test = [+a.toFixed(1), +b.toFixed(1)]; S.budget = Math.max(5e5, Math.min(6.2e6, lo + (10 - a) / per)); } if (b < 4.5) { full.samples = 4; full.dispose(); S.budget = Math.min(S.budget, 4.5e6); } } catch (e) { S.budget = 1e6; } ready = 2;
     };
     const t = setTimeout(go, 4000); R.compileAsync(scene, cam).then(() => { clearTimeout(t); if (ready === 1) go(); }, () => { clearTimeout(t); if (ready === 1) go(); });
   };
