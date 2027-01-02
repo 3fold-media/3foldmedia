@@ -2,6 +2,7 @@
 import os
 import re
 from db_connection import get_db
+from notify import email_enquiry
 from portfolio import register_portfolio
 from blog import register_blog
 from security import configure_security, register_security
@@ -568,6 +569,8 @@ def create_enquiry():
     finally:
 
         connection.close()
+
+    email_enquiry(name, email, phone, service, message)
 
     return jsonify({
         "success": True,
