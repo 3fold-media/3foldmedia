@@ -26,8 +26,10 @@
     function step(time) {
         if (!moving) return;
 
-        // the page was moved by something else: the scroll bar, a key, a link
-        if (Math.abs(scrollY - now) > 3) { moving = false; return; }
+        // the page was moved by something else (a picture above just loaded, a key, the scroll bar): go along with it
+        const moved = scrollY - now;
+        if (Math.abs(moved) > innerHeight) { moving = false; return; }
+        if (Math.abs(moved) > 3) { now += moved; goal = Math.max(0, Math.min(end(), goal + moved)); }
 
         const raw = (time - last) / 1000;
         const dt = Math.max(.001, Math.min(.05, raw));
