@@ -266,8 +266,8 @@ export function initHero() {
     },
     // keeps every picture on time: a little less detail when frames come late, more again when there is room
     pace() {
-      const now = performance.now(), ms = now - (S.seen || now); S.seen = now; if (S.born < 1 || !ms || ms > 200 || S.again) { S.held = now; return; } S.ms = (S.ms || 16) + (ms - (S.ms || 16)) * .05;
-      if (S.ms > 21 && now - S.held > 1200 && S.budget > 5e5) { if (S.rose) S.top = S.budget * .9; S.budget = Math.max(5e5, S.budget * .72); S.held = now; S.ms = 16; S.rose = false; }
+      const now = performance.now(), ms = now - (S.seen || now); S.seen = now; if (S.born < 1 || !ms || ms > 120 || S.again) { S.held = now; return; } S.ms = (S.ms || 16) + (ms - (S.ms || 16)) * .05;
+      if (S.ms > 21 && now - S.held > 1200 && S.budget > S.least) { if (S.rose) S.top = S.budget * .9; S.budget = Math.max(S.least, S.budget * .72); S.held = now; S.ms = 16; S.rose = false; }
       else if (S.ms < 17.4 && now - S.held > 5000 && S.budget * 1.3 < (S.top || 6.2e6) && S.budget < S.w * S.h * 4) { S.budget *= 1.3; S.held = now; S.rose = true; }
     }
   };
@@ -282,7 +282,7 @@ export function initHero() {
     ready = 1; S.size(); R.setRenderTarget(full);
     const go = () => {
       const g = R.getContext(), px = new Uint8Array(4), time = b => { S.budget = b; S.size(); const one = () => { draw(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); }; one(); const t = performance.now(); one(); one(); return (performance.now() - t) / 2; };
-      born.value = 1; gem.visible = true; try { const lo = 5e5, hi = 1.7e6, a = time(lo), b = a > 28 ? a * 2 : time(hi), per = Math.max(1e-7, (b - a) / (hi - lo)); S.test = [+a.toFixed(1), +b.toFixed(1)]; S.budget = Math.max(a < 20 ? 1.1e6 : 5e5, Math.min(6.2e6, lo + (11 - a) / per)); S.power = b < 4.5 ? 3 : a < 24 ? 2 : a < 45 ? 1.5 : 1; if (b < 4.5) { full.samples = 4; full.dispose(); S.budget = Math.min(S.budget, 4.5e6); } } catch (e) { S.budget = 1e6; } ready = 2;
+      born.value = 1; gem.visible = true; try { const lo = 5e5, hi = 1.7e6, a = time(lo), b = a > 28 ? a * 2 : time(hi), per = Math.max(1e-7, (b - a) / (hi - lo)); S.test = [+a.toFixed(1), +b.toFixed(1)]; S.power = b < 4.5 ? 3 : a < 24 ? 2 : a < 45 ? 1.5 : 1; const dots = S.w * S.h; S.least = S.power >= 2 ? Math.min(dots, 2.2e6) * .8 : 5e5; S.budget = Math.max(S.power >= 2 ? Math.min(dots * 1.25, 2.6e6) : 5e5, Math.min(6.2e6, lo + (11 - a) / per)); if (b < 4.5) { full.samples = 4; full.dispose(); S.budget = Math.min(S.budget, 4.5e6); } } catch (e) { S.budget = 1e6; } ready = 2;
     };
     const t = setTimeout(go, 4000); R.compileAsync(scene, cam).then(() => { clearTimeout(t); if (ready === 1) go(); }, () => { clearTimeout(t); if (ready === 1) go(); });
   };
