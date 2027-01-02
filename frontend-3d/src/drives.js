@@ -209,11 +209,15 @@ function sounds(it, was) {
 const flush = (list, D) => { for (const [it, x, y, w, h] of list) it.cx.drawImage(D, x, D.height - y - h, w, h, 0, 0, w, h); list.length = 0; };
 export function drivesFrame(dt) {
   if (!items || document.hidden || !heroPictures.orb || !heroCalm()) return 0; const H = innerHeight, D = renderer().domElement, copies = []; let drawn = 0, built = 0, X = 0, Y = 0, row = 0;
+  // when more scenes are on screen than this graphics chip can draw in one go, they take turns
+  const most = quality > 2 ? 4 : quality >= 1.5 ? 2 : 1, on = items.filter(it => { it.due = Math.min(.1, (it.due || 0) + dt); const r = it.cv.getBoundingClientRect(); return it.ready && r.bottom > 0 && r.top < H; }).sort((a, b) => b.due - a.due).slice(0, most);
   for (const it of items) {
     const r = it.cv.getBoundingClientRect(); if (r.bottom < -H * .6 || r.top > H * 1.8) continue;
     const show = r.bottom > 0 && r.top < H; if (!it.s && (built || it.kind === "fog" && document.fonts && document.fonts.status === "loading")) continue;
     if (!it.s) { try { if (!G) begin(); it.s = MAKE[it.kind](it); built = 1; } catch (e) { items.forEach(o => { o.cv.remove(); o.el.querySelector(".dv-tip").remove(); o.lose.style.removeProperty("--x"); }); items = null; throw e; } }   // one per frame, before it is seen
     else if (!show) { if (it.ready) continue; }
+    if (it.ready && !on.includes(it)) { drawn++; continue; }
+    const dt = it.due; it.due = 0;
     const s = it.s, goal = clamp((H * .97 - r.top) / (H * .52 + r.height * .5)); it.t += dt; if (it.p < 0) it.p = goal; const was = it.p; [it.p, it.v] = follow(it.p, it.v || 0, goal, .3, 1.1, dt); if (show) sounds(it, was);
     if (s.ring && was < s.ring && it.p >= s.ring) it.ring = .02; if (it.ring > 0) it.ring = it.ring > 1 ? 0 : it.ring + dt * 1.1;
     const E = 1 - Math.exp(-dt * 4); it.mx += ((it.wx || 0) - it.mx) * E; it.my += ((it.wy || 0) - it.my) * E; it.lose.style.setProperty("--x", ss(.8, .98, it.p).toFixed(3));
