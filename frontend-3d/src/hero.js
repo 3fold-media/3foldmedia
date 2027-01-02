@@ -4,10 +4,20 @@ import * as THREE from "three";
 import { reduced } from "./cards.js";
 import { chime, unlock, strike, brush, shower, hush, background, awake, prepareOpening, openingReady, openingSound, soundClock, quietOpening } from "./chime.js";
 
+/* Soft random patterns. They used to be worked out for every pixel, which a laptop could not keep up with (180 ms a picture);
+   now they are read from one small block of 64x64x64 dots. red = n3(x), green = n3(x+7), blue = n3(x+13), alpha = n3(x+20) */
+export const nz = (() => {
+  const n = 64, f = Math.fround, fr = x => x - Math.floor(x), one = new Uint8Array(n ** 3), a = i => f(f(fr(f(f(i * f(.3183099)) + f(.1)))) * 17), c = Array.from({ length: n }, (_, i) => a(i < 32 ? i : i - 64));
+  for (let z = 0, k = 0; z < n; z++) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) one[k++] = fr(f(f(f(c[x] * c[y]) * c[z]) * f(c[x] + c[y] + c[z]))) * 255;
+  const d = new Uint8Array(n ** 3 * 4), at = (x, y, z, o) => one[((z + o & 63) * n + (y + o & 63)) * n + (x + o & 63)];
+  for (let z = 0, k = 0; z < n; z++) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) for (const o of [0, 7, 13, 20]) d[k++] = at(x, y, z, o);
+  const t = new THREE.Data3DTexture(d, n, n, n); t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping; t.unpackAlignment = 1; t.needsUpdate = true; return { value: t };
+})();
 export const NOISE = `
 float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
- return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+uniform highp sampler3D nz;
+vec4 n4(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return texture(nz,(i+f+.5)/64.);}
+float n3(vec3 x){return n4(x).r;}
 // studio lights: a few soft boxes in a black room
 float box(vec3 d,vec3 c,float a,float b){return smoothstep(a,b,dot(d,normalize(c)));}
 float strip(vec3 d,vec3 n,float w,float s){return smoothstep(w+s,w,abs(dot(d,normalize(n))));}
@@ -29,13 +39,14 @@ vec3 tint(vec3 p){float a=atan(p.y,p.x);vec3 c=vec3(.95,.25,.95);
  c=mix(c,vec3(.45,.35,1.),smoothstep(.6,0.,abs(a-.75)));return c*c;}
 `;
 // opening: every piece of glass flies in, turning, and lands in its place. Colours are worked out for the final place, so nothing jumps
-const glassV = `varying vec3 vN,vP;varying vec2 vU;attribute vec2 q;attribute vec3 aC;attribute vec4 aR;uniform float born;
+const glassV = `varying vec3 vN,vP;varying vec2 vU;varying vec3 vO;attribute vec2 q;attribute vec3 aC;attribute vec4 aR;uniform float born,sway;
 vec3 spinV(vec3 v,vec3 k,float a){float c=cos(a),s=sin(a);return v*c+cross(k,v)*s+k*dot(k,v)*(1.-c);}
-void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vec3 n=mat3(modelMatrix)*normal;vU=q;
- if(born<1.){float k=clamp((born*1.5-aR.w*.5),0.,1.),e=1.-k;e=e*e*e;vec3 c=(modelMatrix*vec4(aC,1.)).xyz,ax=normalize(aR.xyz+vec3(.001,.002,.003));
-  vec3 o=spinV((w.xyz-c)*(1.-.35*e),ax,e*7.);n=spinV(n,ax,e*7.);
-  vec3 far=normalize(vec3(c.xy,0.)+aR.xyz*1.3)*(4.5+3.5*abs(aR.y))+vec3(0.,0.,aR.z*3.);
-  c=spinV(c+far*e,vec3(0.,0.,1.),e*1.5);w=vec4(c+o,1.);}
+void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vec3 n=mat3(modelMatrix)*normal;vU=q;vO=vec3(0.,0.,1.);
+ if(born<1.){vec3 c=(modelMatrix*vec4(aC,1.)).xyz,ax=normalize(aR.xyz+vec3(.001,.002,.003));
+  float late=.68*(.5+.5*cos(atan(c.y,c.x)-2.2))+.32*aR.w,x=born*1.5-late*.5,k=clamp(x,0.,1.),e=1.-k;e=e*e*e*(1.+.6*k);   // they land one after another, in a wave round the shape
+  float turn=e*(2.6+sway*(.35+.5*aR.w));vec3 o=spinV((w.xyz-c)*(1.-.3*e),ax,turn);n=spinV(n,ax,turn);
+  vec3 far=normalize(vec3(c.xy,0.)+aR.xyz*1.2)*(4.2+3.3*abs(aR.y))+vec3(0.,0.,aR.z*3.);
+  c=spinV(c+far*e,vec3(0.,0.,1.),e*(1.9+sway*.09));w=vec4(c+o,1.);vO=vec3(e,smoothstep(.8,1.,x)*smoothstep(1.34,1.,x),smoothstep(0.,.1,born));}
  vN=normalize(n);gl_Position=projectionMatrix*viewMatrix*w;}`;
 // cut a grid surface into irregular pieces: each triangle joins the nearest of a set of scattered seeds
 function shatter(g, cols, cu, cv, wrap) {
@@ -52,25 +63,29 @@ function shatter(g, cols, cu, cv, wrap) {
   owner.forEach((id, i) => { for (let c = 0; c < 3; c++) C[i * 3 + c] = sum[id * 4 + c] / sum[id * 4 + 3]; for (let c = 0; c < 4; c++) Q[i * 4 + c] = R[id][c]; });
   for (const n of names) r.setAttribute(n, new THREE.Float32BufferAttribute(out[n], g.attributes[n].itemSize)); r.setAttribute("aC", new THREE.BufferAttribute(C, 3)); r.setAttribute("aR", new THREE.BufferAttribute(Q, 4)); r.setIndex(new THREE.BufferAttribute(ni, 1)); g.dispose(); return r;
 }
-const glassF = `precision highp float;varying vec3 vN,vP;varying vec2 vU;uniform float side,back,flare,time;uniform vec3 eye;uniform sampler2D film;vec3 shot(vec2 p){return pow(texture2D(film,vec2(.4964+p.x*.16345,.511+p.y*.1628)).rgb,vec3(2.2));}${NOISE}${TINT}
+const glassF = `precision highp float;varying vec3 vN,vP,vO;varying vec2 vU;uniform float side,back,flare,time;uniform vec3 eye;uniform sampler2D film;vec3 shot(vec2 p){return pow(texture2D(film,vec2(.4964+p.x*.16345,.511+p.y*.1628)).rgb,vec3(2.2));}${NOISE}${TINT}
 void main(){ if((vP.z)*side<0.)discard; vec3 v=normalize(vP-eye),n=normalize(vN);if(dot(n,v)>0.)n=-n;
  float f=1.-abs(dot(n,v)),F=.05+.95*pow(f,4.);
- vec3 t=refract(v,normalize(n+.22*(vec3(n3(vP*1.6),n3(vP*1.6+7.),n3(vP*1.6+13.))-.5)),.69),r=reflect(v,n);
+ vec3 t=refract(v,normalize(n+.22*(n4(vP*1.6).rgb-.5)),.69),r=reflect(v,n);
  vec2 ua=vec2(cos(vU.x*6.2832),sin(vU.x*6.2832)); float flow=n3(vec3(ua*1.5+4.,vU.y*1.2+vP.z*.8));
  vec3 T=tint(vP+vec3(flow-.5)*.9); float e=abs(vU.y),sg=vU.y<0.?-1.:1.;
+ vec3 lit=room(r);
  // what you see through the glass is the film's own picture, bent by the surface
  vec2 look=vP.xy*vec2(1.,.97)+t.xy*.32+n.xy*.16; look*=min(1.,2.75/max(length(look),.001));
  vec3 g=shot(look),g2=shot(vP.xy*.86-n.xy*.55+vec2(flow-.5)*.7);
  vec3 sheen=.5+.5*cos(6.283*(f*1.35+flow*.35+vec3(0.,.33,.67)));
  float w1=fract(n3(vec3(ua*1.35+9.+t.xy*.6,vU.y*1.1+t.z))*2.6+vU.y*.25),fold=pow(w1,3.)*smoothstep(1.,.955,w1);
- g=g*g*1.1+g*.45;vec3 c=g*1.35+g2*g2*.5+T*(.015+.4*fold)+room(r)*room(r)*F*.2+glint(r)*(.05+F*.6)+T*sheen*F*.7;
+ g=g*g*1.1+g*.45;vec3 c=g*1.35+g2*g2*.5+T*(.015+.4*fold)+lit*lit*F*.2+glint(r)*(.05+F*.6)+T*sheen*F*.7;
  c*=1.-.6*smoothstep(.6,.74,e)*smoothstep(.93,.86,e);
- c+=mix(T*2.,vec3(1.,.65,.65),.45)*smoothstep(.035,.0,abs(e-.93))*(.2+1.5*n3(vec3(ua*4.,vP.y)))*.7;
- float rim=smoothstep(.72,1.,f);c+=mix(T,vec3(1.,.8,.9),.35)*rim*.5;c+=mix(T*2.,vec3(1.,.7,.75),.5)*smoothstep(.035,.0,abs(e-.93))*(.25+1.6*n3(vec3(ua*4.,vP.y)))*.75;
+ // the bright line along the edge never gets thinner than a pixel, so it stays a clean line
+ float lw=max(.035,fwidth(vU.y)*1.3),ln=smoothstep(lw,0.,abs(e-.93))*sqrt(.035/lw),spark=n3(vec3(ua*4.,vP.y));
+ c+=(mix(T*2.,vec3(1.,.65,.65),.45)*(.14+1.05*spark)+mix(T*2.,vec3(1.,.7,.75),.5)*(.19+1.2*spark))*ln;
+ float rim=smoothstep(.72,1.,f);c+=mix(T,vec3(1.,.8,.9),.35)*rim*.5;
+ c+=(T*.35+vec3(.16,.3,1.)*.5)*vO.x*(.25+1.6*f*f)+mix(T,vec3(.6,.8,1.),.6)*vO.y*(.35+1.4*rim+1.6*ln);   // flying pieces glow, and each one flashes softly as it lands
  float d=length(vP);c+=vec3(.55,.75,1.)*flare*.4*exp(-d*d*.7)*(.35+.65*abs(dot(n,normalize(vP))));
  float a=mix(.72,.45,back)+.25*F;c*=mix(1.,.42,back);if(side<0.){c*=.6;}
- gl_FragColor=vec4(c,a);}`;
-const ballF = `precision highp float;varying vec3 vN,vP;uniform float flare,time;uniform vec3 eye;uniform mat3 spin;uniform sampler2D film;${NOISE}
+ c=c/(1.+.05*max(c.r,max(c.g,c.b)));gl_FragColor=vec4(c,a)*vO.z;}`;
+const ballF = `precision highp float;varying vec3 vN,vP,vO;uniform float flare,time;uniform vec3 eye;uniform mat3 spin;uniform sampler2D film;${NOISE}
 void main(){vec3 v=normalize(vP-eye),n=normalize(vN);float k=abs(dot(n,v)),f=1.-k;
  vec3 t=refract(v,n,.72),r=reflect(v,n),q=spin*n;
  float w=n3(q*3.+time*.1); vec2 d=q.xy/max(length(q),1.)+vec2(w-.5,n3(q*3.+20.-time*.1)-.5)*.12; d*=min(1.,.93/max(length(d),.001));
@@ -80,7 +95,7 @@ void main(){vec3 v=normalize(vP-eye),n=normalize(vN);float k=abs(dot(n,v)),f=1.-
  float bar=exp(-pow(dot(n.xy,normalize(vec2(.45,.9)))*3.2,2.));
  c+=flare*(vec3(.85,.7,1.)*(.18*k+1.3*bar*k)+vec3(.55,.85,1.)*2.6*pow(f,3.));
  c*=1.-.8*smoothstep(.42,.9,k);   // the middle is clear, so the 3F inside can be seen
- gl_FragColor=vec4(c,mix(.82,.96,f));}`;
+ c+=vec3(.3,.45,1.)*(vO.x*.35+vO.y*.5)*(.2+f);gl_FragColor=vec4(c,mix(.82,.96,f))*vO.z;}`;
 // the 3F inside the sphere, cut like a diamond: every small facet bends the studio lights its own way
 const gemV = `varying vec3 vP,vL,vN;void main(){vL=position;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`;
 const gemF = `precision highp float;varying vec3 vP,vL,vN;uniform vec3 eye;uniform float flare,back;${NOISE}
@@ -101,7 +116,7 @@ void main(){vec3 n=normalize(cross(dFdx(vP),dFdy(vP)));vec3 v=normalize(vP-eye);
  vec3 c=vec3(.75,.5,.85)*(.1+.5*pow(f,2.))+room(r)*.3+vec3(1.,.8,.95)*smoothstep(.5,.95,n3(n*3.+vP*.4))*.8;gl_FragColor=vec4(c,.8);}`;
 const quadV = `varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}`;
 
-function ribbon(curve, half, thick, twist, N = 900, M = 32) {
+function ribbon(curve, half, thick, twist, N = 420, M = 20) {
   const P = [], q = [], ix = [], pts = [], up = new THREE.Vector3(0, 0, 1);
   for (let i = 0; i <= N; i++) {
     const t = i / N * Math.PI * 2, c = curve(t), T = curve(t + .004).sub(curve(t - .004)).normalize();
@@ -148,18 +163,20 @@ export function initHero() {
   let waiting = 2; const tex = (u, p) => { const t = new THREE.TextureLoader().load((window.HERO_TEX || {})[p] || u, () => waiting--, undefined, () => waiting--); t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; return { value: t }; };
   const film = tex("/static/Assets/Images/Chromatic/chromatic-knot.webp?v=1", "film"), orb = tex("/static/Assets/Images/Chromatic/chromatic-orb.webp?v=2", "orb");
   heroPictures.orb = orb.value;
-  const born = { value: 0 }, U = { born, flare: { value: 0 }, time: { value: 0 }, eye }, scene = new THREE.Scene(), pivot = new THREE.Group(), A = new THREE.Group(), B = new THREE.Group(), C = new THREE.Group(), D = new THREE.Group(); scene.add(pivot); pivot.add(A, B, C, D);
+  const born = { value: 0 }, sway = { value: 0 }, U = { nz, born, sway, flare: { value: 0 }, time: { value: 0 }, eye }, scene = new THREE.Scene(), pivot = new THREE.Group(), A = new THREE.Group(), B = new THREE.Group(), C = new THREE.Group(), D = new THREE.Group(); scene.add(pivot); pivot.add(A, B, C, D);
   const blend = { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor };
   const loop = a => { const c = new THREE.CatmullRomCurve3(a.map(p => new THREE.Vector3(...p)), true, "centripetal"); c.arcLengthDivisions = 900; return t => c.getPointAt((t / (Math.PI * 2) % 1 + 1) % 1); };
-  const gA = ribbon(loop([[.1, 2.42, 0], [.85, 1.75, .15], [1.7, .4, .3], [2.4, -.85, .35], [2.5, -1.75, .35], [1.75, -2.02, .5], [.6, -1.5, .6], [-.5, -1.12, .25], [-1.2, -.35, -.4], [-1.12, .75, -.55], [-.72, 1.85, -.3]]), .4, .085, t => 1 + .42 * Math.sin(2 * t + 2.4));
-  const gD = ribbon(loop([[-.25, 1.22, .75], [-1.35, .72, .65], [-2.35, -.05, .45], [-2.82, -.95, .15], [-2.25, -1.62, -.05], [-.9, -1.75, -.2], [.5, -1.72, -.4], [1.5, -1.3, -.7], [1.6, -.2, -1.05], [1.15, .8, -.85], [.5, 1.32, -.1]]), .37, .08, t => .85 + .5 * Math.sin(2 * t + .6));
-  const gB = ribbon(t => { const r = 2.3 + .14 * Math.cos(3 * t + .4); return new THREE.Vector3(r * Math.cos(t), r * Math.sin(t), .2 * Math.sin(3 * t)); }, .2, .05, t => .35 + .5 * Math.sin(2 * t), 640, 24);
+  const shapes = [
+    [A, loop([[.1, 2.42, 0], [.85, 1.75, .15], [1.7, .4, .3], [2.4, -.85, .35], [2.5, -1.75, .35], [1.75, -2.02, .5], [.6, -1.5, .6], [-.5, -1.12, .25], [-1.2, -.35, -.4], [-1.12, .75, -.55], [-.72, 1.85, -.3]]), .4, .085, t => 1 + .42 * Math.sin(2 * t + 2.4), 22, 3],
+    [D, loop([[-.25, 1.22, .75], [-1.35, .72, .65], [-2.35, -.05, .45], [-2.82, -.95, .15], [-2.25, -1.62, -.05], [-.9, -1.75, -.2], [.5, -1.72, -.4], [1.5, -1.3, -.7], [1.6, -.2, -1.05], [1.15, .8, -.85], [.5, 1.32, -.1]]), .37, .08, t => .85 + .5 * Math.sin(2 * t + .6), 20, 3],
+    [B, t => { const r = 2.3 + .14 * Math.cos(3 * t + .4); return new THREE.Vector3(r * Math.cos(t), r * Math.sin(t), .2 * Math.sin(3 * t)); }, .2, .05, t => .35 + .5 * Math.sin(2 * t), 18, 2]];
+  const parts = [], whole = g => { const n = g.attributes.position.count; g.setAttribute("aC", new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute("aR", new THREE.BufferAttribute(new Float32Array(n * 4), 4)); return g; };
   B.rotation.order = 'ZXY';
-  for (const [g, G] of [[shatter(gA, 32, 22, 3, true), A], [shatter(gD, 32, 20, 3, true), D], [shatter(gB, 24, 18, 2, true), B]]) for (const side of [-1, 1]) for (const back of [1, 0]) {
+  for (const [G, curve, half, thick, twist, cu, cv2] of shapes) { const g = shatter(ribbon(curve, half, thick, twist, 560, 28), 28, cu, cv2, true), calm = whole(ribbon(curve, half, thick, twist)); for (const side of [-1, 1]) for (const back of [1, 0]) {
     const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: glassV, fragmentShader: glassF, side: back ? THREE.BackSide : THREE.FrontSide, depthWrite: !back, uniforms: { ...U, film, side: { value: side }, back: { value: back } }, ...blend }));
-    m.renderOrder = (side < 0 ? 0 : 10) + (back ? 0 : 1); m.frustumCulled = false; G.add(m);
-  }
-  const spin = { value: new THREE.Matrix3() }, ball = new THREE.Mesh(shatter(new THREE.SphereGeometry(.98, 128, 96), 128, 6, 9, false), new THREE.ShaderMaterial({ vertexShader: glassV, fragmentShader: ballF, uniforms: { ...U, spin, film: orb }, ...blend })); ball.renderOrder = 5; scene.add(ball);
+    m.renderOrder = (side < 0 ? 0 : 10) + (back ? 0 : 1); m.frustumCulled = false; G.add(m); parts.push([m, g, calm]);
+  } }
+  const spin = { value: new THREE.Matrix3() }, ballG = shatter(new THREE.SphereGeometry(.98, 96, 72), 96, 6, 9, false), ball = new THREE.Mesh(ballG, new THREE.ShaderMaterial({ vertexShader: glassV, fragmentShader: ballF, uniforms: { ...U, spin, film: orb }, ...blend })); ball.renderOrder = 5; scene.add(ball); parts.push([ball, ballG, whole(new THREE.SphereGeometry(.98, 72, 48))]);
   const gemG = new THREE.ExtrudeGeometry(MARK3F.map(a => new THREE.Shape(a.map(([x, y]) => new THREE.Vector2((x - 790) / 900, (434 - y) / 900)))), { depth: .1, bevelEnabled: true, bevelThickness: .045, bevelSize: .026, bevelOffset: -.026, bevelSegments: 1, steps: 1 }); gemG.translate(0, 0, -.05); gemG.computeVertexNormals();
   const gem = new THREE.Group(); scene.add(gem);
   for (const back of [1, 0]) { const m = new THREE.Mesh(gemG, new THREE.ShaderMaterial({ vertexShader: gemV, fragmentShader: gemF, side: back ? THREE.BackSide : THREE.FrontSide, depthWrite: !back, uniforms: { ...U, back: { value: back } }, ...blend })); m.renderOrder = 7 - back; m.frustumCulled = false; if (back) m.onBeforeRender = () => R.clearDepth(); gem.add(m); }
@@ -169,7 +186,7 @@ export function initHero() {
     const m = new THREE.Mesh(rockG, rockM); m.scale.set(s * .42, s, s * .36); m.rotation.set(rnd() * 6, rnd() * 6, -.7 + rnd()); m.renderOrder = z < 0 ? 2 : 12; m.userData = { h: new THREE.Vector3(x, y, z), w: .2 + rnd() * .5, o: rnd() * 6 }; rocks.push(m); C.add(m);
   }
   // cheap bloom + floor reflection
-  const opt = { type: THREE.HalfFloatType, depthBuffer: false }, full = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }), b1 = new THREE.WebGLRenderTarget(4, 4, opt), b2 = new THREE.WebGLRenderTarget(4, 4, opt), b3 = new THREE.WebGLRenderTarget(4, 4, opt), b4 = new THREE.WebGLRenderTarget(4, 4, opt);
+  const opt = { type: THREE.HalfFloatType, depthBuffer: false }, small = { format: THREE.RGBFormat, type: THREE.UnsignedInt101111Type }, full = new THREE.WebGLRenderTarget(4, 4, { ...small, samples: 4 }); Object.assign(opt, small); const b1 = new THREE.WebGLRenderTarget(4, 4, opt), b2 = new THREE.WebGLRenderTarget(4, 4, opt), b3 = new THREE.WebGLRenderTarget(4, 4, opt), b4 = new THREE.WebGLRenderTarget(4, 4, opt);
   const qs = new THREE.Scene(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), qc = new THREE.Camera(); quad.frustumCulled = false; qs.add(quad);
   const mat = (f, u) => new THREE.ShaderMaterial({ vertexShader: quadV, fragmentShader: "precision highp float;varying vec2 u;" + f, uniforms: u, depthTest: false, depthWrite: false });
   const blur = mat(`uniform sampler2D t;uniform vec2 d;void main(){vec4 c=texture2D(t,u)*.204;c+=(texture2D(t,u+d*1.407)+texture2D(t,u-d*1.407))*.304;c+=(texture2D(t,u+d*3.294)+texture2D(t,u-d*3.294))*.094;gl_FragColor=vec4(min(c.rgb,vec3(6.)),1.);}`, { t: { value: null }, d: { value: new THREE.Vector2() } });
@@ -184,7 +201,7 @@ export function initHero() {
    // soft pool of light underneath, with no edge anywhere
    float dy=(m.x-m.y*.12-u.y)/m.y; vec3 q=vec3(0.);for(int i=-3;i<=3;i++){q+=texture2D(c,vec2(u.x,m.x+m.y*(.35+float(i)*.09))).rgb;}
    s+=q/7.*.05*exp(-dy*dy*22.)*exp(-pow((u.x-ctr.x)*asp/m.y,2.)*.9);
-   s*=.46;s=clamp(s*(2.51*s+.03)/(s*(2.43*s+.59)+.14),0.,1.);s=pow(s,vec3(1./2.2));s*=smoothstep(0.,.2,u.y);
+   s*=.46;s=clamp(s*(2.51*s+.03)/(s*(2.43*s+.59)+.14),0.,1.);s=pow(s,vec3(1./2.2));s*=smoothstep(0.,.07,u.y);
    s=max(s-.012,0.)/.988;   // true black around the shape
    gl_FragColor=vec4(s+(h(u*917.)-.5)/255.,1.);}`,
     { a: { value: full.texture }, b: { value: b2.texture }, c: { value: b4.texture }, m: { value: new THREE.Vector4() }, ctr: { value: new THREE.Vector2() }, flare: U.flare, ring: { value: 0 }, asp: { value: 1 }, px: { value: new THREE.Vector2() } });
@@ -203,20 +220,23 @@ export function initHero() {
       if (t > 2.78 && !hint.tapped) { hint.tapped = true; S.target = 1.5; S.ring = .02; S.next = S.time + 9; } if (t > 3.8) { hint.t = -1; }
     } };
   addEventListener("pointerup", unlock, { passive: true }); addEventListener("keydown", unlock, { once: true });
-  S = { hero, media, cv, hint, chime, bx: 0, by: 0, bk: 1, R, w: 0, h: 0, q: 2, yaw: 0, pitch: 0, vy: 0, vx: 0, mx: 0, my: 0, tx: 0, ty: 0, open: 0, flare: 0, target: 0, ring: 0, next: 9, time: 0, born: 0, wait: 0, gy: 0, drag: null, on: true, paused: false, ctr: comp.uniforms.ctr.value,
+  S = { budget: 1.7e6, hero, media, cv, hint, chime, bx: 0, by: 0, bk: 1, R, w: 0, h: 0, q: 2, yaw: 0, pitch: 0, vy: 0, vx: 0, mx: 0, my: 0, tx: 0, ty: 0, open: 0, flare: 0, target: 0, ring: 0, next: 9, time: 0, born: 0, wait: 0, gy: 0, drag: null, on: true, paused: false, ctr: comp.uniforms.ctr.value,
     size() {
-      const w = cv.clientWidth, h = cv.clientHeight, d = Math.min(devicePixelRatio || 1, S.q, Math.sqrt(3.7e6 / Math.max(1, cv.clientWidth * cv.clientHeight))), vw = innerWidth; if (!w || !h || (S.w === w * d && S.h === h * d && S.at === S.q)) return; S.w = w * d; S.h = h * d; S.at = S.q;
-      const W = Math.round(w * d), H = Math.round(h * d); R.setPixelRatio(1); R.setSize(W, H, false); const ss = S.q >= 2 ? Math.min(2, Math.max(1, Math.sqrt(6.2e6 / (W * H)))) : S.q > 1.4 ? Math.min(1.35, Math.max(1, Math.sqrt(4e6 / (W * H)))) : 1; full.setSize(Math.round(W * ss), Math.round(H * ss)); comp.uniforms.px.value.set(1 / W, 1 / H); const a = Math.ceil(W / 4), b = Math.ceil(H / 4); b1.setSize(a, b); b2.setSize(a, b); b3.setSize(a >> 2, b >> 2); b4.setSize(a >> 2, b >> 2);
-      // centre and radius of the shape, in pixels
-      const [cx, cy, rad] = vw <= 640 ? [w * .5, 240, Math.min(w * .41, 160)] : vw <= 1024 ? [w * .7, h * .46, Math.min(w * .33, h * .36)] : [w * .715, h * .48, Math.min(h * .4, w * .245)];
+      const w = cv.clientWidth, h = cv.clientHeight, d = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3.7e6 / Math.max(1, w * h))), vw = innerWidth; if (!w || !h || (S.w === w * d && S.h === h * d && S.at === S.budget)) return; S.w = w * d; S.h = h * d; S.at = S.budget;
+      // the picture on the page always has every pixel of the screen; only the drawing behind it gets finer or coarser
+      const W = Math.round(w * d), H = Math.round(h * d); if (cv.width !== W || cv.height !== H) { R.setPixelRatio(1); R.setSize(W, H, false); } const ss = Math.min(2, Math.max(.62, Math.sqrt(S.budget / (W * H)))); full.setSize(Math.round(W * ss), Math.round(H * ss)); comp.uniforms.px.value.set(1 / W, 1 / H); const a = Math.ceil(W / 4), b = Math.ceil(H / 4); b1.setSize(a, b); b2.setSize(a, b); b3.setSize(a >> 2, b >> 2); b4.setSize(a >> 2, b >> 2);
+      // centre and radius of the shape, in pixels; the whole shape stays below the menu
+      if (S.vw !== vw) { const nav = document.querySelector(".site-header"); S.vw = vw; S.nav = Math.max(72, Math.min(130, nav ? nav.getBoundingClientRect().bottom + 18 : 104)); } const top = S.nav, room = h - top - 26;
+      const [cx, cy, rad] = vw <= 640 ? [w * .5, 240, Math.min(w * .41, 160)] : vw <= 1024 ? [w * .7, Math.max(h * .46, top + Math.min(w * .33, h * .36) * 1.06), Math.min(w * .33, h * .36)] : [w * .715, top + room * .5, Math.min(room * .47, w * .245)];
       const k = rad / 335, fw = 1280 * k, fh = 720 * k; cam.aspect = 16 / 9; cam.setViewOffset(fw, fh, fw / 2 - cx, fh / 2 - cy, w, h);
       S.ctr.set(cx / w, 1 - cy / h); comp.uniforms.asp.value = w / h; comp.uniforms.m.value.set(1 - (cy + rad * .84) / h, rad / h, 0, 0); S.px = [cx, cy, rad]; label.style.left = cx + 'px'; label.style.top = Math.min(cy + rad * (vw <= 640 ? 1 : 1.02), h - 24) + 'px'; label.style.transform = '';
     },
     frame(dt) {
       const r = hero.getBoundingClientRect(); background(S.paused || document.hidden ? 0 : Math.max(0, Math.min(1, r.bottom / (r.height * .6) - .25)), dt); if (r.bottom < 0 || r.top > innerHeight || document.hidden) return 0; S.size(); if (!S.w) return 0;
       if (S.born === 0 && waiting > 0 && (S.wait += dt) < 2.5) return 0;   // the pictures it is coloured with come first
+      if (!ready) prepare(); if (ready < 2) return 0;
       const go = S.paused ? 0 : 1; if (S.born < 1 && go) { opening(dt); if (S.born === 1) { if (!S.again) S.time = 0; S.next = S.time + 9; S.target = 1.7; S.ring = .02; S.again = false; } }
-      born.value = S.born; const inn = 1 - S.born, late = 1 - ss(.55, .95, S.born); if (S.born === 1 || S.again) S.time += dt * go; else S.time = -inn * 2.6; const E = k => 1 - Math.exp(-dt * k); if (go && S.born === 1) hint.step(dt); S.bk += ((S.drag ? .72 : 1) - S.bk) * E(12); if (S.cur) { S.bx += (S.cur[0] - S.bx) * E(22); S.by += (S.cur[1] - S.by) * E(22); move(badge, S.bx, S.by, S.bk); }
+      born.value = S.born; sway.value += dt * go; if (S.born === 1 && !S.calm) { S.calm = true; parts.forEach(([m, , c]) => { m.geometry = c; }); } else if (S.born < 1 && S.calm) { S.calm = false; parts.forEach(([m, g]) => { m.geometry = g; }); } const inn = 1 - S.born, late = 1 - ss(.55, .95, S.born); if (S.born === 1 || S.again) S.time += dt * go; else S.time = -inn * 2.6; const E = k => 1 - Math.exp(-dt * k); if (go && S.born === 1) hint.step(dt); S.bk += ((S.drag ? .72 : 1) - S.bk) * E(12); if (S.cur) { S.bx += (S.cur[0] - S.bx) * E(22); S.by += (S.cur[1] - S.by) * E(22); move(badge, S.bx, S.by, S.bk); }
       if (!S.drag) { S.yaw += (S.vy + .32 * go) * dt; S.pitch += S.vx * dt; S.vy *= Math.exp(-dt * 1.6); S.vx *= Math.exp(-dt * 1.6); S.pitch += (0 - S.pitch) * E(1.1); }
       S.mx += (S.tx - S.mx) * E(5); S.my += (S.ty - S.my) * E(5);
       const op = Math.max(0, Math.min(1, -r.top / (hero.clientHeight * .7))); S.open += (op * op * (3 - 2 * op) - S.open) * E(7); const o = S.open;
@@ -228,29 +248,53 @@ export function initHero() {
       gem.position.copy(ball.position); gem.rotation.set(S.pitch * .8 + S.my * .2 + Math.sin(S.time * .7) * .1, S.gy + Math.sin(S.time * .55) * .5 + S.mx * .3, 0); gem.scale.setScalar(Math.max(.001, 1.6 * (1 - late) * (1 + S.flare * .05 + o * .12))); gem.visible = late < .999; gem.rotation.y += late * 5;
       ball.scale.setScalar(1 + S.flare * .035 + o * .12); spin.value.setFromMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-S.pitch * .6, -S.yaw * .6, 0)));
       for (const m of rocks) { const u = m.userData; m.rotation.y += dt * u.w * go; m.rotation.x += dt * u.w * .4 * go; m.position.copy(u.h); m.position.y += Math.sin(S.time * u.w + u.o) * .12; m.position.multiplyScalar(1 + inn * inn * inn * 3); }
-      R.setRenderTarget(full); R.setClearColor(0, 1); R.clear(); R.render(scene, cam);
-      const B1 = blur.uniforms, run = (src, dst, x, y) => { B1.t.value = src.texture; B1.d.value.set(x / dst.width, y / dst.height); pass(blur, dst); };
-      run(full, b1, .6, 0); run(b1, b2, 0, 1); run(b2, b3, .8, 0); run(b3, b4, 0, 1); run(b4, b3, 1.6, 0); run(b3, b4, 0, 1.6); pass(comp, null); cv.classList.add("is-on"); return 1;
+      draw(); cv.classList.add("is-on"); S.pace(); return 1;
+    },
+    // keeps every picture on time: a little less detail when frames come late, more again when there is room
+    pace() {
+      const now = performance.now(), ms = now - (S.seen || now); S.seen = now; if (S.born < 1 || !ms || ms > 200 || S.again) { S.held = now; return; } S.ms = (S.ms || 16) + (ms - (S.ms || 16)) * .05;
+      if (S.ms > 21 && now - S.held > 1200 && S.budget > 5e5) { if (S.rose) S.top = S.budget * .9; S.budget = Math.max(5e5, S.budget * .72); S.held = now; S.ms = 16; S.rose = false; }
+      else if (S.ms < 17.4 && now - S.held > 5000 && S.budget * 1.3 < (S.top || 6.2e6) && S.budget < S.w * S.h * 4) { S.budget *= 1.3; S.held = now; S.rose = true; }
     }
+  };
+  const draw = () => {
+    R.setRenderTarget(full); R.setClearColor(0, 1); R.clear(); R.render(scene, cam);
+    const B1 = blur.uniforms, run = (src, dst, x, y) => { B1.t.value = src.texture; B1.d.value.set(x / dst.width, y / dst.height); pass(blur, dst); };
+    run(full, b1, .6, 0); run(b1, b2, 0, 1); run(b2, b3, .8, 0); run(b3, b4, 0, 1); run(b4, b3, 1.6, 0); run(b3, b4, 0, 1.6); pass(comp, null);
+  };
+  /* Before anything moves: prepare every shader in the background, then draw a few hidden pictures and time them,
+     so the opening already runs at a detail this graphics chip can keep up with. */
+  let ready = 0; const prepare = () => {
+    ready = 1; S.size(); R.setRenderTarget(full);
+    const go = () => {
+      const g = R.getContext(), px = new Uint8Array(4), time = b => { S.budget = b; S.size(); const one = () => { draw(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); }; one(); const t = performance.now(); one(); one(); return (performance.now() - t) / 2; };
+      born.value = 1; gem.visible = true; try { const lo = 5e5, hi = 1.7e6, a = time(lo), b = a > 28 ? a * 2 : time(hi), per = Math.max(1e-7, (b - a) / (hi - lo)); S.test = [+a.toFixed(1), +b.toFixed(1)]; S.budget = Math.max(5e5, Math.min(6.2e6, lo + (10 - a) / per)); } catch (e) { S.budget = 1e6; } ready = 2;
+    };
+    const t = setTimeout(go, 4000); R.compileAsync(scene, cam).then(() => { clearTimeout(t); if (ready === 1) go(); }, () => { clearTimeout(t); if (ready === 1) go(); });
   };
   /* The opening and its sound. Browsers keep a page silent until the visitor taps, so: if sound is allowed it plays straight away;
      if not, the pieces float for a moment with a "Tap for sound" note, and a tap anywhere brings them together with the sound.
      Nobody has to tap: after three seconds, or at the first scroll, they come together by themselves. */
-  const LAST = 2.6, FLOAT = .3; let state = "", since = 0, zero = 0, breaking = false; const words = label.textContent;
-  const run3 = () => { state = "run"; label.classList.remove("is-on"); zero = openingSound("form", S.born * LAST); if (zero) S.heard = true; };
+  const LAST = 2.6, FLOAT = .3; let state = "", since = 0, zero = 0, breaking = false, pace = 0, from = 0, clock = 0; const words = label.textContent;
+  const run3 = () => { state = "run"; label.classList.remove("is-on"); from = S.born; clock = 0; zero = openingSound("form", S.born * LAST); if (zero) S.heard = true; };
+  // the speed itself changes gently, so the pieces never jerk when one part of the opening goes over into the next
+  const glide = (want, k, dt) => { pace += (want - pace) * (1 - Math.exp(-dt * k)); return S.born + pace * dt; };
   const opening = dt => {
-    if (breaking) { S.born = Math.max(FLOAT, S.born - dt / .55); if (S.born === FLOAT) { breaking = false; run3(); } return; }
-    if (!state) { if (awake()) { if (openingReady() || (since += dt) > .8) run3(); else return; } else { state = "in"; since = 0; } }
+    if (breaking) { S.born = Math.max(FLOAT, glide(-1.5, 9, dt)); if (S.born === FLOAT) { breaking = false; run3(); } return; }
+    if (!state) { if (awake()) { if (openingReady() || (since += dt) > .8) run3(); else return; } else { state = "in"; since = 0; pace = .5 / LAST; } }
     if ((state === "in" || state === "float") && awake() && openingReady()) run3();
-    if (state === "in") { S.born = Math.min(FLOAT, S.born + dt / LAST * (1.15 - S.born / FLOAT * .75)); if (S.born === FLOAT) { state = "float"; since = performance.now(); } if (S.born > .12) { label.textContent = "Tap for sound"; label.style.marginTop = -S.px[2] + "px"; label.classList.add("is-on"); } }
-    if (state === "float") { S.born = Math.min(FLOAT + .05, S.born + dt * .014); if (performance.now() - since > 2600 || scrollY > 40) run3(); }
-    if (state === "run") S.born = Math.min(1, zero && awake() ? Math.max(S.born, (soundClock() - zero) / LAST) : S.born + dt / LAST);
-    if (S.born === 1) { state = "done"; label.classList.remove("is-on"); setTimeout(() => { label.textContent = words; label.style.marginTop = ""; }, 700); }
+    if (state === "in") { S.born = Math.min(FLOAT, glide(Math.max(.014, (FLOAT - S.born) * 1.5), 5, dt)); if (S.born > FLOAT - .012) { state = "float"; since = performance.now(); } if (S.born > .1) { label.textContent = "Tap for sound"; label.style.marginTop = -S.px[2] + "px"; label.classList.add("is-on"); } }
+    else if (state === "float") { S.born = Math.min(FLOAT + .05, glide(.012, 5, dt)); if (performance.now() - since > 2000 || scrollY > 40) run3(); }
+    else if (state === "run") {
+      clock += dt; if (zero && awake()) clock += (soundClock() - zero - from * LAST - clock) * (1 - Math.exp(-dt * 2));      // follows the sound without copying its tiny jumps
+      const left = (1 - from) * LAST - clock; S.born = Math.min(1, glide(Math.max(.1, Math.min(1.7 / LAST, (1 - S.born) / Math.max(left, .12))), 4.5, dt));
+    }
+    if (S.born > .9996) { S.born = 1; pace = 0; state = "done"; label.classList.remove("is-on"); setTimeout(() => { label.textContent = words; label.style.marginTop = ""; }, 700); }
   };
   const wake = () => { if (state !== "in" && state !== "float") return; unlock(); const t0 = performance.now(), look = () => { if (state !== "in" && state !== "float") return; if (awake() && openingReady() || performance.now() - t0 > 900) run3(); else setTimeout(look, 25); }; look(); };
   addEventListener("pointerup", wake); addEventListener("keydown", wake); addEventListener("pointercancel", () => { if (state === "in" || state === "float") run3(); });
   // whoever missed the sound: the first tap on the sphere breaks it and lets it come together again, now with sound
-  S.replay = () => { if (S.heard || S.born < 1 || !chime.on || !openingReady()) return false; const go2 = () => { S.again = true; S.heard = true; breaking = true; S.born = .999; openingSound("burst", 0, .8); hint.stop(); }; if (awake()) go2(); else setTimeout(() => awake() && go2(), 150); return true; };
+  S.replay = () => { if (S.heard || S.born < 1 || !chime.on || !openingReady()) return false; const go2 = () => { S.again = true; S.heard = true; breaking = true; S.born = .999; pace = 0; openingSound("burst", 0, .8); hint.stop(); }; if (awake()) go2(); else setTimeout(() => awake() && go2(), 150); return true; };
   prepareOpening();
   window.__hero = S; S.phase = () => state;
   cv.addEventListener("webglcontextlost", () => { S.frame = () => 0; cv.remove(); hero.classList.remove("is-3d"); hero.classList.add("no-3d"); });
@@ -266,4 +310,4 @@ export function initHero() {
   addEventListener("pointerup", up); addEventListener("pointercancel", up);
 }
 export const heroFrame = dt => S ? S.frame(dt) : 0;
-export const heroQuality = q => { if (S) S.q = Math.max(.7, Math.min(2, q)); };
+export const heroCalm = () => !S || S.born === 1 || scrollY > innerHeight * .25;       // nothing else is built while the sphere comes together

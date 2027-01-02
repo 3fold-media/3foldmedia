@@ -5,7 +5,7 @@
 import * as THREE from "three";
 import { reduced, renderer } from "./cards.js";
 import { chime, unlock, awake, stageSound, warmSounds, hushStage } from "./chime.js";
-import { NOISE, MARK3F, heroPictures } from "./hero.js";
+import { NOISE, MARK3F, heroPictures, nz, heroCalm } from "./hero.js";
 
 const clamp = x => Math.max(0, Math.min(1, x)), ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 const BG = "vec3(.0667,.0667,.0941)";                      // the section's own colour, so the picture has no edges
@@ -194,7 +194,7 @@ export function initMethod() {
 function build() {
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, 1, 60); cam.position.set(0, 0, 12);
   const eye = { value: cam.position }, orb = { value: heroPictures.orb }, blend = { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor };
-  const U = { eye, orb, PL: { value: TRACE.map(p => new THREE.Vector4(p[0], p[1], p[2], p[3])) }, cut: { value: 0 }, burst: { value: 0 }, scan: { value: 0 }, seek: { value: 1 }, lines: { value: 0 }, draw: { value: -2 }, time: { value: 0 }, rot: { value: new THREE.Matrix3() } };
+  const U = { nz, eye, orb, PL: { value: TRACE.map(p => new THREE.Vector4(p[0], p[1], p[2], p[3])) }, cut: { value: 0 }, burst: { value: 0 }, scan: { value: 0 }, seek: { value: 1 }, lines: { value: 0 }, draw: { value: -2 }, time: { value: 0 }, rot: { value: new THREE.Matrix3() } };
   const stone = new THREE.Group(); scene.add(stone);
   const rough = new THREE.Mesh(stoneGeometry(), new THREE.ShaderMaterial({ vertexShader: stoneV, fragmentShader: stoneF, uniforms: U })), shards = new THREE.Mesh(shardGeometry(), new THREE.ShaderMaterial({ vertexShader: shardV, fragmentShader: shardF, uniforms: U, side: THREE.DoubleSide, ...blend }));
   for (const m of [rough, shards]) { m.frustumCulled = false; m.renderOrder = 5; stone.add(m); }
@@ -206,21 +206,26 @@ function build() {
     // how far every corner is from the outline of its own face, so the rims can shine
     const V0 = g.attributes.position, N0 = g.attributes.normal, B = new Float32Array(V0.count); for (let q = 0; q < V0.count; q++) B[q] = Math.abs(N0.getZ(q)) > .95 ? .2 : V0.getZ(q) > .2 || V0.getZ(q) < -.2 ? 0 : .06; g.setAttribute("aB", new THREE.BufferAttribute(B, 1));
     const h = new THREE.Vector3((cx - 790) / k, (434 - cy) / k, 0), turn = { value: new THREE.Matrix3() };
-    const G = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: pieceV, fragmentShader: pieceF, uniforms: { eye, orb, time: U.time, ...P, turn, home: { value: h }, blue: { value: i > 2 ? 1 : 0 } }, ...blend })); G.renderOrder = 9; G.frustumCulled = false;
+    const G = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: pieceV, fragmentShader: pieceF, uniforms: { nz, eye, orb, time: U.time, ...P, turn, home: { value: h }, blue: { value: i > 2 ? 1 : 0 } }, ...blend })); G.renderOrder = 9; G.frustumCulled = false;
     const an = i * 1.2566 + .6; pieces.push({ G, h, turn, f: new THREE.Vector3(Math.cos(an) * 2.1, Math.sin(an) * 1.7, .8 - rnd() * 1.6), r: [rnd() * 5 - 2.5, rnd() * 6 - 3, rnd() * 5 - 2.5], d: i * .09 }); mark.add(G);
   });
-  const N = 90, chipM = new THREE.ShaderMaterial({ vertexShader: chipV, fragmentShader: chipF, uniforms: { eye, orb, alpha: { value: 1 } }, side: 2, ...blend }), cg = new THREE.IcosahedronGeometry(1, 1), cp = cg.attributes.position; for (let i = 0; i < cp.count; i++) { const x = cp.getX(i), y = cp.getY(i), z = cp.getZ(i), k = .78 + .4 * Math.abs(Math.sin(x * 7.3 + y * 4.1) * Math.cos(z * 6.7 - y * 3.3)); cp.setXYZ(i, x * k, y * k, z * k); }
+  const N = 90, chipM = new THREE.ShaderMaterial({ vertexShader: chipV, fragmentShader: chipF, uniforms: { nz, eye, orb, alpha: { value: 1 } }, side: 2, ...blend }), cg = new THREE.IcosahedronGeometry(1, 1), cp = cg.attributes.position; for (let i = 0; i < cp.count; i++) { const x = cp.getX(i), y = cp.getY(i), z = cp.getZ(i), k = .78 + .4 * Math.abs(Math.sin(x * 7.3 + y * 4.1) * Math.cos(z * 6.7 - y * 3.3)); cp.setXYZ(i, x * k, y * k, z * k); }
   const chips = new THREE.InstancedMesh(cg, chipM, N); chips.frustumCulled = false; chips.renderOrder = 8; scene.add(chips);
   const cd = []; for (let i = 0; i < N; i++) { const y = 1 - 2 * (i + .5) / N, a = i * 2.4, l = Math.sqrt(1 - y * y); cd.push({ d: new THREE.Vector3(l * Math.cos(a), y, l * Math.sin(a)), s: .018 + rnd() ** 3 * .2, w: rnd() * 6, k: rnd() }); }
   const opt = { type: THREE.HalfFloatType, depthBuffer: false }, full = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }), b1 = new THREE.WebGLRenderTarget(4, 4, opt), b2 = new THREE.WebGLRenderTarget(4, 4, opt), b3 = new THREE.WebGLRenderTarget(4, 4, opt), b4 = new THREE.WebGLRenderTarget(4, 4, opt);
-  const B = { pic: { value: full.texture }, b1: { value: b2.texture }, b2: { value: b4.texture }, step1: { value: new THREE.Vector2() }, ctr: { value: new THREE.Vector2(.5, .5) }, asp: { value: 1 }, unit: { value: .2 }, time: U.time, glow: { value: .5 }, plan: { value: 0 }, launch: { value: 0 }, lift: { value: 0 }, ring: { value: 0 }, pr: { value: .001 } };
+  const B = { nz, pic: { value: full.texture }, b1: { value: b2.texture }, b2: { value: b4.texture }, step1: { value: new THREE.Vector2() }, ctr: { value: new THREE.Vector2(.5, .5) }, asp: { value: 1 }, unit: { value: .2 }, time: U.time, glow: { value: .5 }, plan: { value: 0 }, launch: { value: 0 }, lift: { value: 0 }, ring: { value: 0 }, pr: { value: .001 } };
   const mat = (f, u) => new THREE.ShaderMaterial({ vertexShader: quadV, fragmentShader: f, uniforms: u, depthTest: false, depthWrite: false }), blur = mat(blurF, { t: { value: null }, d: { value: new THREE.Vector2() } }), comp = mat(compF, B);
   const qs = new THREE.Scene(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), comp), qc = new THREE.Camera(); quad.frustumCulled = false; qs.add(quad);
   return { scene, cam, U, B, P, stone, rough, shards, mark, pieces, chips, chipM, cd, full, b1, b2, b3, b4, qs, qc, quad, blur, comp };
 }
 // one finished picture, w by h pixels, in the bottom left of the shared drawing surface
+// walks towards "to" like something with weight: starts softly, never faster than "most", stops softly. Scroll steps of a mouse wheel do not show
+export function follow(x, v, to, time, most, dt) {
+  const w = 2 / time, k = w * dt, e = 1 / (1 + k + .48 * k * k + .235 * k * k * k), d = Math.max(-most * time, Math.min(most * time, x - to)), t = (v + w * d) * dt; let y = x - d + (d + t) * e, n = (v - w * t) * e;
+  if ((to - x > 0) === (y > to)) { y = to; n = 0; } return [y, n];
+}
 export function paint(R, G, w, h, most = 1.6) {
-  const ss = quality >= 2 ? Math.min(most, Math.max(1, Math.sqrt(4.6e6 / (w * h)))) : 1, W = Math.round(w * ss), H = Math.round(h * ss), a = Math.ceil(w / 4), b = Math.ceil(h / 4);
+  const ss = quality >= 2 ? Math.min(most, Math.max(1, Math.sqrt(3e6 / (w * h)))) : quality >= 1.5 ? 1 : .8, W = Math.round(w * ss), H = Math.round(h * ss), a = Math.ceil(w / 4), b = Math.ceil(h / 4);
   if (G.full.width !== W || G.full.height !== H) { G.full.setSize(W, H); G.b1.setSize(a, b); G.b2.setSize(a, b); G.b3.setSize(Math.ceil(a / 4), Math.ceil(b / 4)); G.b4.setSize(Math.ceil(a / 4), Math.ceil(b / 4)); G.B.step1.value.set(1 / w, 1 / h); }
   R.setScissorTest(false); R.setClearColor(0, 0); R.setRenderTarget(G.full); R.clear(); R.render(G.scene, G.cam);
   const U = G.blur.uniforms, run = (s, d, x, y) => { U.t.value = s.texture; U.d.value.set(x / d.width, y / d.height); G.quad.material = G.blur; R.setRenderTarget(d); R.render(G.qs, G.qc); };
@@ -250,15 +255,15 @@ function sounds(was, here) {
 export function methodFrame(dt) {
   if (!S) return 0; const r = S.road.getBoundingClientRect(), H = innerHeight;
   if (r.bottom < -H * .5 || r.top > H * 2 || document.hidden) return 0;
-  if (!S.G) { try { const a = performance.now(); S.G = build(); const G = S.G, all = [G.rough, G.shards, G.mark, G.chips]; all.forEach(o => { o.visible = true; }); G.P.alpha.value = 1; G.cam.aspect = 1; G.cam.updateProjectionMatrix(); const R0 = renderer(); if (R0.domElement.width < 64) R0.setSize(64, 64, false); paint(R0, G, 64, 64); /* everything is prepared before it is seen, so nothing stutters */ S.built = performance.now() - a; } catch (e) { S = null; throw e; } }
+  if (!S.G) { if (!heroCalm() || !heroPictures.orb) return 0; try { const a = performance.now(); S.G = build(); const G = S.G, all = [G.rough, G.shards, G.mark, G.chips]; all.forEach(o => { o.visible = true; }); G.P.alpha.value = 1; G.cam.aspect = 1; G.cam.updateProjectionMatrix(); const R0 = renderer(); if (R0.domElement.width < 64) R0.setSize(64, 64, false); paint(R0, G, 64, 64); /* everything is prepared before it is seen, so nothing stutters */ S.built = performance.now() - a; } catch (e) { S = null; throw e; } }
   if (r.bottom < 0 || r.top > H) return 0;
   const travel = Math.max(1, r.height - S.pin.clientHeight), x = clamp(-r.top / travel) * 5, i = Math.min(4, Math.floor(x)), f = x - i, goal = Math.max(0, Math.min(4, i - .5 + ss(-.02, .42, f) * .5 + ss(.58, 1.02, f) * .5));
-  if (S.p < 0) S.p = goal; const was = S.p; S.p += (goal - S.p) * (1 - Math.exp(-dt * 7)); if (was < 3.01 && S.p >= 3.01) S.ring = .02; sounds(was, r.top < H * .35); if (S.ring > 0) S.ring = S.ring > 1 ? 0 : S.ring + dt * .9;
+  if (S.p < 0) S.p = goal; const was = S.p; [S.p, S.v] = follow(S.p, S.v || 0, goal, .2, 3, dt); if (was < 3.01 && S.p >= 3.01) S.ring = .02; sounds(was, r.top < H * .35); if (S.ring > 0) S.ring = S.ring > 1 ? 0 : S.ring + dt * .9;
   if (i !== S.now) { S.now = i; S.items.forEach((e, k) => { e.classList.toggle("is-now", k === i); e.classList.toggle("is-past", k < i); }); }
   S.bars.forEach((b, k) => b.style.setProperty("--k", clamp(x - k).toFixed(3)));
   const E = k => 1 - Math.exp(-dt * k); S.t += dt; S.yaw += (.28 + S.vy) * dt; S.turn = (S.turn || 0) + S.vy * dt; S.turn += (Math.round(S.turn / 6.2832) * 6.2832 - S.turn) * E(1.6); S.vy *= Math.exp(-dt * 2); S.tilt *= Math.exp(-dt * .8); S.mx += (S.tx - S.mx) * E(4); S.my += (S.ty - S.my) * E(4);
   pose(S.p, dt);
-  const R = renderer(), d = Math.min(devicePixelRatio || 1, quality >= 2 ? 3 : quality), cw = S.cv.clientWidth, chh = S.cv.clientHeight, lim = Math.min(1, Math.sqrt(3.2e6 / Math.max(1, cw * chh * d * d))), w = Math.round(cw * d * lim), h = Math.round(chh * d * lim); if (!w || !h) return 0;
+  const R = renderer(), d = Math.min(devicePixelRatio || 1, 2), cw = S.cv.clientWidth, chh = S.cv.clientHeight, lim = Math.min(1, Math.sqrt(3.2e6 / Math.max(1, cw * chh * d * d))), w = Math.round(cw * d * lim), h = Math.round(chh * d * lim); if (!w || !h) return 0;
   if (S.cv.width !== w || S.cv.height !== h) { S.cv.width = w; S.cv.height = h; }
   const D = R.domElement; if (D.width < w || D.height < h) { R.setPixelRatio(1); R.setSize(Math.max(D.width, w), Math.max(D.height, h), false); }
   const { cam, B } = S.G, phone = innerWidth <= 1024, top = phone ? 96 : 40, use = chh - top - (phone ? 14 : 20), cy = top + use / 2, unit = Math.min(use / 3.9, cw / (phone ? 3.75 : 4.3));   // pixels per 3D unit

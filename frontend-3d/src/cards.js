@@ -1,6 +1,7 @@
 /* Nine live 3D scenes for the service cards. They play slowly by themselves;
    scrolling down speeds them up, scrolling up plays them backwards. */
 import * as THREE from "three";
+import { heroCalm } from "./hero.js";
 
 export const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const BASE = window.SCENE_BASE || "/static/Assets/Images/Services/scenes/", PACKS = window.SCENE_PACKS, V = "4";
@@ -102,20 +103,25 @@ function setup(el, idx) {
   cards.push(c); io.observe(box);
 }
 const io = new IntersectionObserver(es => es.forEach(e => {
-  const c = cards.find(c => c.box === e.target); c.near = e.isIntersecting; const r = e.boundingClientRect;
-  if (c.near && !c.s && !c.load) c.load = build(c.name).then(s => { c.s = s; }).catch(e => { console.warn("scene", c.name, e); });
+  const c = cards.find(c => c.box === e.target); c.near = e.isIntersecting;
 }), { rootMargin: "60% 0px" });
 
-function draw(c, w, h) {
+function draw(c, w, h, x = 0, y = 0) {
   // frame everything the scene ever shows, in the middle of the card
   const { s } = c, a = w / h, B = FIT[c.name], hw = (B[1] - B[0]) / 2 * 1.13, hh = (B[3] - B[2]) / 2 * 1.2, tall = Math.max(hh, hw / a);
   s.cam.fov = 2 * Math.atan(tall) * 180 / Math.PI; s.cam.aspect = a; s.cam.updateProjectionMatrix();
   s.cam.projectionMatrix.elements[8] = (B[0] + B[1]) / 2 / (tall * a); s.cam.projectionMatrix.elements[9] = (B[2] + B[3]) / 2 / tall;
   for (const m of s.moving) place(m, c.t);
-  R.setViewport(0, 0, w, h); R.setScissor(0, 0, w, h); R.setScissorTest(true); R.clear(); R.render(s.scene, s.cam);
+  R.setRenderTarget(null); R.setViewport(x, y, w, h); R.setScissor(x, y, w, h); R.setScissorTest(true); R.clear(); R.render(s.scene, s.cam);
+}
+// one scene at a time, and every shader is ready before it is shown, so building them is never felt while scrolling
+let busy = false;
+async function next() {
+  const c = cards.find(c => c.near && !c.s && !c.load); if (!c || busy || !heroCalm()) return; busy = c.load = true;
+  try { const s = await build(c.name); await R.compileAsync(s.scene, s.cam); c.s = s; } catch (e) { console.warn("scene", c.name, e); } busy = false;
 }
 export function cardsFrame(dt, speed) {
-  let active = 0;
+  let active = 0; const todo = []; next();
   for (const c of cards) {
     if (!c.near || !c.s) continue;
     const r = c.box.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) continue; active++;
@@ -125,10 +131,17 @@ export function cardsFrame(dt, speed) {
       c.old = c.old || document.createElement("canvas"); c.old.width = c.cv.width; c.old.height = c.cv.height; c.old.getContext("2d").drawImage(c.cv, 0, 0);
       c.t = 1 - end; c.wait = 0; c.fade = 1;
     }
-    const d = Math.min(devicePixelRatio || 1, quality), w = Math.round(c.box.clientWidth * d), h = Math.round(c.box.clientHeight * d); if (!w || !h) continue;
-    if (c.cv.width !== w || c.cv.height !== h) { c.cv.width = w; c.cv.height = h; }
-    const D = R.domElement; if (D.width < w || D.height < h) { R.setPixelRatio(1); R.setSize(Math.max(D.width, w), Math.max(D.height, h), false); }
-    draw(c, w, h); c.cx.globalAlpha = 1; c.cx.drawImage(D, 0, D.height - h, w, h, 0, 0, w, h);
+    const d = Math.min(devicePixelRatio || 1, 2, quality < 1.5 ? 1.25 : 2), w = Math.round(c.box.clientWidth * d), h = Math.round(c.box.clientHeight * d); if (!w || !h) continue;
+    if (c.cv.width !== w || c.cv.height !== h) { c.cv.width = w; c.cv.height = h; } todo.push([c, w, h]);
+  }
+  if (!todo.length) return active;
+  // all cards on screen are drawn side by side in one go and then copied out: one copy instead of one for each
+  const wide = Math.max(R.domElement.width, 2048, ...todo.map(t => t[1])); let x = 0, y = 0, row = 0;
+  for (const t of todo) { if (x + t[1] > wide) { x = 0; y += row; row = 0; } t.push(x, y); x += t[1]; row = Math.max(row, t[2]); }
+  const D = R.domElement, tall = y + row; if (D.width < wide || D.height < tall) { R.setPixelRatio(1); R.setSize(Math.max(D.width, wide), Math.max(D.height, tall), false); }
+  for (const [c, w, h, x, y] of todo) draw(c, w, h, x, y);
+  for (const [c, w, h, x, y] of todo) {
+    c.cx.globalAlpha = 1; c.cx.drawImage(D, x, D.height - y - h, w, h, 0, 0, w, h);
     if (c.fade > 0) { c.fade = Math.max(0, c.fade - dt / FADE); c.cx.globalAlpha = c.fade * c.fade * (3 - 2 * c.fade); c.cx.drawImage(c.old, 0, 0, w, h); }
     c.cv.classList.add("is-on");
   }
