@@ -124,7 +124,7 @@ export function cardsFrame(dt, speed) {
   let active = 0; const todo = []; next();
   for (const c of cards) {
     if (!c.near || !c.s) continue;
-    const r = c.box.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) continue; active++;
+    const r = c.box.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) continue; active++; c.due = (c.due || 0) + dt;
     const end = speed >= 0 ? 1 : 0;
     if (c.t !== end) { c.t = Math.max(0, Math.min(1, c.t + dt * speed / SECONDS)); c.wait = 0; }
     else if ((c.wait += dt * Math.max(Math.abs(speed), .5)) > HOLD) {     // melt the last picture into the next round, in either direction
@@ -132,8 +132,13 @@ export function cardsFrame(dt, speed) {
       c.t = 1 - end; c.wait = 0; c.fade = 1;
     }
     const d = Math.min(devicePixelRatio || 1, 2, quality < 1.5 ? 1.25 : 2), w = Math.round(c.box.clientWidth * d), h = Math.round(c.box.clientHeight * d); if (!w || !h) continue;
-    if (c.cv.width !== w || c.cv.height !== h) { c.cv.width = w; c.cv.height = h; } todo.push([c, w, h]);
+    if (c.cv.width !== w || c.cv.height !== h) { c.cv.width = w; c.cv.height = h; c.drawn = -1; }
+    if (c.drawn === c.t && !(c.fade > 0)) continue;                       // nothing moved, the picture is still right
+    if (c.drawn >= 0 && Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) < r.height * .08) continue;      // only a sliver is on screen
+    todo.push([c, w, h]);
   }
+  // a normal laptop draws three cards in each picture and takes turns when more are on screen, so scrolling always stays smooth
+  const most = quality > 2 ? 9 : quality >= 2 ? 3 : quality >= 1.5 ? 2 : 1; if (todo.length > most) { todo.sort((a, b) => (b[0].drawn < 0) - (a[0].drawn < 0) || b[0].due - a[0].due); todo.length = most; }
   if (!todo.length) return active;
   // all cards on screen are drawn side by side in one go and then copied out: one copy instead of one for each
   const wide = Math.max(R.domElement.width, 2048, ...todo.map(t => t[1])); let x = 0, y = 0, row = 0;
@@ -142,8 +147,8 @@ export function cardsFrame(dt, speed) {
   for (const [c, w, h, x, y] of todo) draw(c, w, h, x, y);
   for (const [c, w, h, x, y] of todo) {
     c.cx.globalAlpha = 1; c.cx.drawImage(D, x, D.height - y - h, w, h, 0, 0, w, h);
-    if (c.fade > 0) { c.fade = Math.max(0, c.fade - dt / FADE); c.cx.globalAlpha = c.fade * c.fade * (3 - 2 * c.fade); c.cx.drawImage(c.old, 0, 0, w, h); }
-    c.cv.classList.add("is-on");
+    if (c.fade > 0) { c.fade = Math.max(0, c.fade - c.due / FADE); c.cx.globalAlpha = c.fade * c.fade * (3 - 2 * c.fade); c.cx.drawImage(c.old, 0, 0, w, h); }
+    c.cv.classList.add("is-on"); c.drawn = c.t; c.due = 0;
   }
   return active;
 }
