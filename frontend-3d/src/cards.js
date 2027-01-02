@@ -1,7 +1,7 @@
 /* Nine live 3D scenes for the service cards. They play slowly by themselves;
    scrolling down speeds them up, scrolling up plays them backwards. */
 import * as THREE from "three";
-import { heroCalm } from "./hero.js";
+import { free, turn, breath, picture as unpack } from "./turn.js";
 
 export const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const BASE = window.SCENE_BASE || "/static/Assets/Images/Services/scenes/", PACKS = window.SCENE_PACKS, V = "4";
@@ -25,31 +25,51 @@ const css = `
   .sd-scene canvas{opacity:0;transition:opacity .35s}.sd-scene canvas.is-on{opacity:1}
   .cc-eco-card__visual.is-scene canvas{opacity:0;transition:opacity .35s}.cc-eco-card__visual.is-scene canvas.is-on{opacity:1}`;
 
-let R = null, env = null, quality = 2, cards = [];
+let R = null, env = null, light = null, quality = 2, cards = [];
 export function renderer() {
   if (R) return R;
   R = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   R.domElement.addEventListener('webglcontextlost', () => { cards.forEach(c => c.cv.remove()); cards = []; });
-  R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.autoClear = false;
+  R.debug.checkShaderErrors = false; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.autoClear = false;
+  return R;
+}
+/* The studio light all scenes stand in. It is worked out once beforehand (window.__bake) and only loaded here,
+   because working it out takes a laptop up to a second. The old way stays as the spare. */
+function makeLight() {
   const s = new THREE.Scene(), glow = (x, y, z, w, h, k) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k, k), side: 2 }));
     m.position.set(x, y, z); m.lookAt(0, 0, 1.4); s.add(m);
   };
   s.background = new THREE.Color(.62, .62, .62);
   glow(-6.5, -5, 8.5, 3.4, 3.4, 13); glow(8, -4, 5, 2, 7, 4.5); glow(0, 3, 10, 9, 2.4, 4);
-  const p = new THREE.PMREMGenerator(R); env = p.fromScene(s, .012).texture; p.dispose();
-  return R;
+  const p = new THREE.PMREMGenerator(R); const t = p.fromScene(s, .012); p.dispose(); return t;
 }
-export const studio = () => { renderer(); return env; };
+window.__bake = () => {
+  renderer(); const o = makeLight().texture, n = o.image ? o.image.width || o.image[0].width : 256, out = [], q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { t: { value: o }, f: { value: 0 }, l: { value: 0 } }, vertexShader: "varying vec2 u;void main(){u=uv*2.-1.;gl_Position=vec4(position.xy,0.,1.);}",
+    fragmentShader: "varying vec2 u;uniform samplerCube t;uniform int f;uniform float l;void main(){vec3 d=f==0?vec3(1.,-u.y,-u.x):f==1?vec3(-1.,-u.y,u.x):f==2?vec3(u.x,1.,u.y):f==3?vec3(u.x,-1.,-u.y):f==4?vec3(u.x,-u.y,1.):vec3(-u.x,-u.y,-1.);gl_FragColor=textureLod(t,d,l);}" })); q.frustumCulled = false;
+  for (let l = 0; l < o.mipmaps.length; l++) for (let f = 0; f < 6; f++) { const m = n >> l, t = new THREE.WebGLRenderTarget(m, m, { type: THREE.HalfFloatType }), a = new Uint16Array(m * m * 4); q.material.uniforms.f.value = f; q.material.uniforms.l.value = l; R.setRenderTarget(t); R.render(q, new THREE.Camera()); R.readRenderTargetPixels(t, 0, 0, m, m, a); out.push(a); t.dispose(); }
+  return { n, levels: o.mipmaps.length, out };
+};
+export const studio = () => light = light || (async () => {
+  renderer();
+  try {
+    if (PACKS || !window.DecompressionStream) throw 0; const r = await fetch(`${BASE}studio.bin?v=1`); if (!r.ok) throw r.status;
+    const b = new Uint32Array(await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()), [n, levels] = b, sides = []; let at = 2;
+    for (let l = 0; l < levels; l++) { const m = n >> l, six = []; for (let f = 0; f < 6; f++, at += m * m) { const t = new THREE.DataTexture(b.subarray(at, at + m * m), m, m, THREE.RGBFormat, THREE.UnsignedInt5999Type); six.push(t); } sides.push(six); }
+    const t = new THREE.CubeTexture(sides[0], THREE.CubeReflectionMapping, THREE.ClampToEdgeWrapping, THREE.ClampToEdgeWrapping, THREE.LinearFilter, THREE.LinearMipmapLinearFilter, THREE.RGBFormat, THREE.UnsignedInt5999Type);
+    t.mipmaps = sides.slice(1).map(image => ({ image })); t.generateMipmaps = false; t.isPMREMTexture = true; t.needsUpdate = true; env = t;
+  } catch (e) { env = makeLight().texture; }
+  return env;
+})();
 async function bytes(name) {
   if (PACKS) return Uint8Array.from(atob(PACKS[name]), c => c.charCodeAt(0)).buffer;
   const r = await fetch(`${BASE}${name}.bin?v=${V}`); if (!r.ok) throw new Error(r.status); return r.arrayBuffer();
 }
-const picture = name => new Promise((ok, no) => new THREE.TextureLoader().load(PACKS ? window.SCENE_TEX[name] : `${BASE}${name}.tex.webp?v=${V}`, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; ok(t); }, 0, no));
+const picture = name => unpack(PACKS ? window.SCENE_TEX[name] : `${BASE}${name}.tex.webp?v=${V}`).then(t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; });
 
 async function build(name) {
   const buf = await bytes(name), len = new DataView(buf).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, len))), at = 4 + len;
-  renderer();
+  await studio(); await breath();
   const scene = new THREE.Scene(), geos = new Map(), mats = new Map(), moving = [];
   scene.environment = env; scene.environmentIntensity = .6;
   const col = new THREE.Color().setRGB(...H.c, THREE.LinearSRGBColorSpace);
@@ -115,10 +135,9 @@ function draw(c, w, h, x = 0, y = 0) {
   R.setRenderTarget(null); R.setViewport(x, y, w, h); R.setScissor(x, y, w, h); R.setScissorTest(true); R.clear(); R.render(s.scene, s.cam);
 }
 // one scene at a time, and every shader is ready before it is shown, so building them is never felt while scrolling
-let busy = false;
-async function next() {
-  const c = cards.find(c => c.near && !c.s && !c.load); if (!c || busy || !heroCalm()) return; busy = c.load = true;
-  try { const s = await build(c.name); await R.compileAsync(s.scene, s.cam); c.s = s; } catch (e) { console.warn("scene", c.name, e); } busy = false;
+function next() {
+  const near = cards.find(c => c.near && !c.s && !c.load), c = near || (quality >= 1.5 && cards.find(c => !c.s && !c.load)); if (!c || !free(near)) return; c.load = true;
+  turn(async () => { try { const s = await build(c.name); await breath(); renderer().setRenderTarget(null); await renderer().compileAsync(s.scene, s.cam); c.s = s; } catch (e) { console.warn("scene", c.name, e); } });
 }
 export function cardsFrame(dt, speed) {
   let active = 0; const todo = []; next();

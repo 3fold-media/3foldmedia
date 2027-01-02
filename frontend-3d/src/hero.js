@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { reduced } from "./cards.js";
 import { chime, unlock, strike, brush, shower, hush, background, awake, prepareOpening, openingReady, openingSound, soundClock, quietOpening } from "./chime.js";
+import { picture } from "./turn.js";
 
 /* Soft random patterns. They used to be worked out for every pixel, which a laptop could not keep up with (180 ms a picture);
    now they are read from one small block of 64x64x64 dots. red = n3(x), green = n3(x+7), blue = n3(x+13), alpha = n3(x+20) */
@@ -148,13 +149,13 @@ export function initHero() {
   const hero = document.querySelector(".cc-hero"), media = hero && hero.querySelector(".cc-hero__media"); if (!media || S) return; if (reduced.matches) return hero.classList.add("no-3d");
   const cv = document.createElement("canvas"); cv.className = "cc-hero__3d";
   let R; try { R = new THREE.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: "high-performance" }); } catch (e) { hero.classList.add("no-3d"); return; }
-  R.autoClear = false; R.outputColorSpace = THREE.LinearSRGBColorSpace;
+  R.debug.checkShaderErrors = false; R.autoClear = false; R.outputColorSpace = THREE.LinearSRGBColorSpace;
   const st = document.createElement("style");
   st.textContent = `.cc-hero__3d{position:absolute;inset:0;z-index:-3;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .25s}.cc-hero.is-3d{background:#000!important}.cc-hero.is-3d .cc-hero__media{display:none}.cc-hero.is-3d .cc-hero__bottom{border-top-color:transparent}.cc-hero.is-3d .cc-hero__overlay{background:linear-gradient(90deg,rgba(0,0,0,.75),rgba(0,0,0,.35) 40%,transparent 60%)}@media(min-width:1025px),(max-width:640px){.cc-hero.is-3d .cc-hero__overlay{background:none}}@media(max-width:640px){.cc-hero__3d{height:556px;bottom:auto}}.cc-hero__3d.is-on{opacity:1}.cc-hero.is-3d{touch-action:pan-y}.cc-hero.is-3d .cc-hero__video{display:none}.cc-hero.is-near{cursor:none}.cc-hero.is-3d .cc-hero__inner{pointer-events:none}.cc-hero.is-3d .cc-hero__inner :is(a,button,h1,p,.cc-hero__stats){pointer-events:auto}
     .cc-hero__tip,.cc-hero__badge,.cc-hero__label{position:absolute;left:0;top:0;pointer-events:none;opacity:0;z-index:2}
     .cc-hero__tip{width:46px;height:46px;margin:-23px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95) 0 22%,rgba(214,196,255,.55) 42%,rgba(150,110,255,.12) 68%,transparent 72%);box-shadow:0 0 26px 6px rgba(190,160,255,.55)}
-    .cc-hero__label{transform:translate(-50%,-50%);white-space:nowrap;padding:7px 15px;border-radius:99px;background:rgba(20,18,34,.62);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f5f3ef;font:500 13px/1.3 Inter,sans-serif;transition:opacity .7s}.cc-hero__label.is-on{opacity:1}
-    .cc-hero__badge{display:grid;place-items:center;width:78px;height:78px;margin:-39px;border-radius:50%;background:rgba(14,12,26,.55);border:1px solid rgba(255,255,255,.5);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);color:#fff;font:600 13px Inter,sans-serif;transition:opacity .25s}.cc-hero__badge.is-on{opacity:1}
+    .cc-hero__label{transform:translate(-50%,-50%);white-space:nowrap;padding:7px 15px;border-radius:99px;background:rgba(20,18,34,.82);border:1px solid rgba(255,255,255,.18);color:#f5f3ef;font:500 13px/1.3 Inter,sans-serif;transition:opacity .7s}.cc-hero__label.is-on{opacity:1}
+    .cc-hero__badge{display:grid;place-items:center;width:78px;height:78px;margin:-39px;border-radius:50%;background:rgba(14,12,26,.55);border:1px solid rgba(255,255,255,.5);color:#fff;font:600 13px Inter,sans-serif;transition:opacity .25s}.cc-hero__badge.is-on{opacity:1}
     @media(max-width:640px){.cc-hero.is-3d .cc-hero__inner{padding-top:420px}}.cc-hero.is-drag,.cc-hero.is-drag *{cursor:none!important;user-select:none;-webkit-user-select:none}.cc-hero.no-badge.is-near{cursor:grab}.cc-hero.no-badge.is-drag,.cc-hero.no-badge.is-drag *{cursor:grabbing!important}`;
   document.head.append(st);
   const v = media.querySelector("video"); if (v) { v.pause(); v.removeAttribute("data-src"); v.removeAttribute("autoplay"); }
@@ -167,7 +168,7 @@ export function initHero() {
   }
 
   const cam = new THREE.PerspectiveCamera(26, 16 / 9, 1, 60); cam.position.set(0, .1, 13); const eye = { value: cam.position };
-  let waiting = 2; const tex = (u, p) => { const t = new THREE.TextureLoader().load((window.HERO_TEX || {})[p] || u, () => waiting--, undefined, () => waiting--); t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; return { value: t }; };
+  let waiting = 2; const tex = (u, p) => { const t = new THREE.Texture(); picture((window.HERO_TEX || {})[p] || u).then(o => { t.image = o.image; t.flipY = o.flipY; t.needsUpdate = true; waiting--; }, () => waiting--); t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; return { value: t }; };
   const film = tex("/static/Assets/Images/Chromatic/chromatic-knot.webp?v=1", "film"), orb = tex("/static/Assets/Images/Chromatic/chromatic-orb.webp?v=2", "orb");
   heroPictures.orb = orb.value;
   const born = { value: 0 }, sway = { value: 0 }, U = { nz, born, sway, flare: { value: 0 }, time: { value: 0 }, eye }, scene = new THREE.Scene(), pivot = new THREE.Group(), A = new THREE.Group(), B = new THREE.Group(), C = new THREE.Group(), D = new THREE.Group(); scene.add(pivot); pivot.add(A, B, C, D);

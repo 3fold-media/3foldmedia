@@ -6,7 +6,8 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { reduced, renderer, studio } from "./cards.js";
 import { unlock, awake, driveSound, warmDrives } from "./chime.js";
-import { heroPictures, nz, heroCalm } from "./hero.js";
+import { heroPictures, nz } from "./hero.js";
+import { free, turn, breath } from "./turn.js";
 import { SPARKS, LIGHT, quadV, blurF, compF, paint, follow, quality } from "./method.js";
 
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, k) => a + (b - a) * k, part = (x, a, b) => clamp((x - a) / (b - a)), soft = x => x * x * (3 - 2 * x), ss = (a, b, x) => soft(part(x, a, b));
@@ -153,7 +154,7 @@ function ribbons(it) {
 
 /* ---------- 4. Measurement: darts in the dark, then the light ---------- */
 function dart(it) {
-  const scene = new THREE.Scene(), world = new THREE.Group(); world.position.x = it.gx = -.2; scene.add(world); scene.environment = studio();
+  const scene = new THREE.Scene(), world = new THREE.Group(); world.position.x = it.gx = -.2; scene.add(world); studio().then(t => { scene.environment = t; });
   const pbr = (c, r, m, k = 1) => new THREE.MeshPhysicalMaterial({ color: c, roughness: r, metalness: m, clearcoat: k, clearcoatRoughness: .08 });
   const blue = pbr("#0b5cf5", .32, .1), white = pbr("#eef3fb", .4, 0), red = pbr("#ff4a38", .3, 0), dark = pbr("#070b16", .5, .3), R0 = [1.5, 1.2, .9, .6, .3, 0], paint4 = [blue, white, red, dark].map(m => [m, m.color.clone()]);
   for (let i = 0; i < 5; i++) { const s = new THREE.Shape(); s.absarc(0, 0, R0[i] - .025, 0, TAU); if (R0[i + 1]) { const h = new THREE.Path(); h.absarc(0, 0, R0[i + 1] + .02, 0, TAU, true); s.holes.push(h); } const g = new THREE.ExtrudeGeometry(s, { depth: .12, bevelEnabled: true, bevelThickness: .03, bevelSize: .022, bevelSegments: 3, curveSegments: 72 }), o = new THREE.Mesh(g, i === 4 ? red : i % 2 ? white : blue); o.position.z = -.15 + (i === 4 ? .015 : 0); o.castShadow = o.receiveShadow = true; world.add(o); }
@@ -206,16 +207,25 @@ function sounds(it, was) {
   if (awake()) warmDrives(); if (Math.abs(it.p - was) > .5) return;
   for (const [at, kind, v] of it.s.cues) if (was < at && it.p >= at) driveSound(it.kind, kind, v);
 }
+// built and its shaders prepared in the background, one scene at a time
+function prepare(it) {
+  it.load = true; turn(async () => {
+    try {
+      await studio(); if (!G) begin(); await breath(); const s = MAKE[it.kind](it); await breath(); const R = renderer(), all = [];
+      R.setRenderTarget(G.full); all.push(R.compileAsync(s.scene, G.cam)); G.quad.material = G.blur; all.push(R.compileAsync(G.qs, G.qc)); R.setRenderTarget(null); G.quad.material = G.comp; all.push(R.compileAsync(G.qs, G.qc));
+      await Promise.all(all); it.s = s;
+    } catch (e) { console.warn("3d", e); items.forEach(o => { o.cv.remove(); o.el.querySelector(".dv-tip").remove(); o.lose.style.removeProperty("--x"); }); items = null; }
+  });
+}
 const flush = (list, D) => { for (const [it, x, y, w, h] of list) it.cx.drawImage(D, x, D.height - y - h, w, h, 0, 0, w, h); list.length = 0; };
 export function drivesFrame(dt) {
-  if (!items || document.hidden || !heroPictures.orb || !heroCalm()) return 0; const H = innerHeight, D = renderer().domElement, copies = []; let drawn = 0, built = 0, X = 0, Y = 0, row = 0;
+  if (!items || document.hidden || !heroPictures.orb.image) return 0; const H = innerHeight, D = renderer().domElement, copies = []; let drawn = 0, X = 0, Y = 0, row = 0;
   // when more scenes are on screen than this graphics chip can draw in one go, they take turns
   const most = quality > 2 ? 4 : quality >= 1.5 ? 2 : 1, on = items.filter(it => { it.due = Math.min(.1, (it.due || 0) + dt); const r = it.cv.getBoundingClientRect(); return it.ready && r.bottom > 0 && r.top < H; }).sort((a, b) => b.due - a.due).slice(0, most);
   for (const it of items) {
-    const r = it.cv.getBoundingClientRect(); if (r.bottom < -H * .6 || r.top > H * 1.8) continue;
-    const show = r.bottom > 0 && r.top < H; if (!it.s && (built || it.kind === "fog" && document.fonts && document.fonts.status === "loading")) continue;
-    if (!it.s) { try { if (!G) begin(); it.s = MAKE[it.kind](it); built = 1; } catch (e) { items.forEach(o => { o.cv.remove(); o.el.querySelector(".dv-tip").remove(); o.lose.style.removeProperty("--x"); }); items = null; throw e; } }   // one per frame, before it is seen
-    else if (!show) { if (it.ready) continue; }
+    const r = it.cv.getBoundingClientRect(), near = r.bottom > -H * .6 && r.top < H * 1.8, show = r.bottom > 0 && r.top < H;
+    if (!it.s) { if (!it.load && !(it.kind === "fog" && document.fonts && document.fonts.status === "loading") && free(near)) prepare(it); continue; }
+    if (!show && it.ready) continue;                       // once ahead of time, so everything is on the graphics chip before it is seen
     if (it.ready && !on.includes(it)) { drawn++; continue; }
     const dt = it.due; it.due = 0;
     const s = it.s, goal = clamp((H * .97 - r.top) / (H * .52 + r.height * .5)); it.t += dt; if (it.p < 0) it.p = goal; const was = it.p; [it.p, it.v] = follow(it.p, it.v || 0, goal, .3, 1.1, dt); if (show) sounds(it, was);

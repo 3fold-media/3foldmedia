@@ -3,10 +3,12 @@ import { initFormula, scanFormula, formulaFrame } from "./formula.js";
 
 import { initMethod, methodFrame, setMethodQuality } from "./method.js";
 import { initDrives, drivesFrame } from "./drives.js";
+import { whenCalm } from "./turn.js";
 import { initHero, heroFrame, heroCalm, heroPower } from "./hero.js";
 
 let failed = null, last = 0, lastY = scrollY, vel = 0, speed = 1, slow = 0, q = 2;
 let easy = 0, tries = 1, best = 0;
+whenCalm(() => heroCalm());
 const apply = () => { setQuality(Math.max(q, 1)); setMethodQuality(Math.max(q, 1)); };
 function tick(now) {
   const raw = (now - last) / 1000, dt = Math.max(.001, Math.min(raw || .016, .05)); last = now;

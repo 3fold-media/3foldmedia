@@ -5,7 +5,8 @@
 import * as THREE from "three";
 import { reduced, renderer } from "./cards.js";
 import { chime, unlock, awake, stageSound, warmSounds, hushStage } from "./chime.js";
-import { NOISE, MARK3F, heroPictures, nz, heroCalm } from "./hero.js";
+import { NOISE, MARK3F, heroPictures, nz } from "./hero.js";
+import { free, turn, breath } from "./turn.js";
 
 const clamp = x => Math.max(0, Math.min(1, x)), ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 const BG = "vec3(.0667,.0667,.0941)";                      // the section's own colour, so the picture has no edges
@@ -238,6 +239,16 @@ export function paint(R, G, w, h, most = 1.6, x = 0, y = 0) {
   run(G.full, G.b1, .6, 0); run(G.b1, G.b2, 0, 1); run(G.b2, G.b3, .8, 0); run(G.b3, G.b4, 0, 1); run(G.b4, G.b3, 1.6, 0); run(G.b3, G.b4, 0, 1.6);
   G.quad.material = G.comp; R.setRenderTarget(null); R.setViewport(x, y, w, h); R.setScissor(x, y, w, h); R.setScissorTest(true); R.render(G.qs, G.qc);
 }
+// everything is prepared before it is seen, so nothing stutters
+function prepare() {
+  S.load = true; turn(async () => {
+    try {
+      const R = renderer(), G = build(), all = [], see = [G.rough, G.shards, G.mark, G.chips]; await breath();
+      R.setRenderTarget(G.full); all.push(R.compileAsync(G.scene, G.cam)); G.quad.material = G.blur; all.push(R.compileAsync(G.qs, G.qc)); R.setRenderTarget(null); G.quad.material = G.comp; all.push(R.compileAsync(G.qs, G.qc));
+      await Promise.all(all); await breath(); see.forEach(o => { o.visible = true; }); G.P.alpha.value = 1; G.cam.aspect = 1; G.cam.updateProjectionMatrix(); if (R.domElement.width < 64) R.setSize(64, 64, false); paint(R, G, 64, 64); S.G = G;
+    } catch (e) { console.warn("3d", e); }
+  });
+}
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E3 = new THREE.Euler(), V = new THREE.Vector3(), V2 = new THREE.Vector3();
 function pose(p, dt) {                                        // p: 0 Discover, 1 Strategy, 2 Design, 3 Build, 4 Launch
   const { U, B, P, stone, rough, shards, mark, pieces, chips, chipM, cd } = S.G, t = S.t, cut = ss(1.3, 1.95, p), burst = ss(2.3, 3.02, p), join = clamp((p - 2.42) / .62), launch = ss(3.3, 3.95, p);
@@ -261,8 +272,7 @@ function sounds(was, here) {
 }
 export function methodFrame(dt) {
   if (!S) return 0; const r = S.road.getBoundingClientRect(), H = innerHeight;
-  if (r.bottom < -H * .5 || r.top > H * 2 || document.hidden) return 0;
-  if (!S.G) { if (!heroCalm() || !heroPictures.orb) return 0; try { const a = performance.now(); S.G = build(); const G = S.G, all = [G.rough, G.shards, G.mark, G.chips]; all.forEach(o => { o.visible = true; }); G.P.alpha.value = 1; G.cam.aspect = 1; G.cam.updateProjectionMatrix(); const R0 = renderer(); if (R0.domElement.width < 64) R0.setSize(64, 64, false); paint(R0, G, 64, 64); /* everything is prepared before it is seen, so nothing stutters */ S.built = performance.now() - a; } catch (e) { S = null; throw e; } }
+  if (document.hidden) return 0; if (!S.G) { if (!S.load && heroPictures.orb.image && free(r.bottom > -H * .5 && r.top < H * 2)) prepare(); return 0; }
   if (r.bottom < 0 || r.top > H) return 0;
   const travel = Math.max(1, r.height - S.pin.clientHeight), x = clamp(-r.top / travel) * 5, i = Math.min(4, Math.floor(x)), f = x - i, goal = Math.max(0, Math.min(4, i - .5 + ss(-.02, .42, f) * .5 + ss(.58, 1.02, f) * .5));
   if (S.p < 0) S.p = goal; const was = S.p; [S.p, S.v] = follow(S.p, S.v || 0, goal, .2, 3, dt); if (was < 3.01 && S.p >= 3.01) S.ring = .02; sounds(was, r.top < H * .35); if (S.ring > 0) S.ring = S.ring > 1 ? 0 : S.ring + dt * .9;
