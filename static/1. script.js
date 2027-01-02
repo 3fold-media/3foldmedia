@@ -378,6 +378,24 @@
     };
 
 
+    /* One way of writing every number. UAE numbers work without +971 */
+
+    const fullNumber = (text) => {
+
+      const plus = /^\s*(\+|00)/.test(text);
+      let digits = text.replace(/\D/g, '').replace(/^00/, '');
+
+      if (digits.startsWith('971')) digits = '971' + digits.slice(3).replace(/^0+/, '');
+      else if (!plus && /^0?(5\d{8}|[2-9]\d{7})$/.test(digits)) digits = '971' + digits.replace(/^0+/, '');
+      else if (!plus && digits.length < 11) return '';
+
+      if (digits.startsWith('971') && !/^971(5\d{8}|[2-9]\d{7})$/.test(digits)) return '';
+
+      return digits.length >= 8 && digits.length <= 15 ? '+' + digits : '';
+
+    };
+
+
     /* Submit quotation */
 
     form.addEventListener('submit', async (event) => {
@@ -430,6 +448,49 @@
       }
 
 
+      payload.phone = fullNumber(payload.phone);
+
+      if (!payload.phone) {
+
+        setStatus('Please check your WhatsApp number, for example 050 000 0000.', 'error');
+
+        form.elements.phone.focus();
+
+        return;
+
+      }
+
+
+      /* Open our WhatsApp with the whole request written out. It has to
+         happen right at the click, or the browser blocks the new window. */
+
+      const chat = 'https://wa.me/971524437976?text=' + encodeURIComponent(
+        `Hi 3FoldMedia, I'm ${payload.name}.\n${payload.message}\nMy number: ${payload.phone}`
+      );
+
+      const opened = window.open(chat, '_blank');
+
+      if (opened) opened.opener = null;
+
+      const finish = (words, kind) => {
+
+        setStatus(words + ' ', kind);
+
+        const link = document.createElement('a');
+
+        link.href = chat;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.className = 'form__chat';
+        link.textContent = 'Open WhatsApp';
+
+        status.append(link);
+
+        if (!opened) location.href = chat;      // new windows are not allowed here
+
+      };
+
+
       /* Begin submission */
 
       isSubmitting = true;
@@ -442,6 +503,8 @@
         const response = await fetch(ENDPOINT, {
 
           method: 'POST',
+
+          keepalive: true,       // still arrives when WhatsApp covers the page
 
           headers: {
 
@@ -483,13 +546,7 @@
             notice.hidden = true;
           }
 
-          setStatus(
-
-            'Thank you! We got your message and will reply on WhatsApp soon.',
-
-            'success'
-
-          );
+          finish('Last step: press send in WhatsApp. Did it not open?', 'success');
 
         }
 
@@ -498,15 +555,9 @@
 
         else {
 
-          setStatus(
+          if (response.status === 400 && result && result.message) setStatus(result.message, 'error');
 
-            (result && result.message) ||
-
-            `Unable to submit your request (HTTP ${response.status}). Please try again.`,
-
-            'error'
-
-          );
+          else finish('Press send in WhatsApp and we have it. Did it not open?', 'success');
 
         }
 
@@ -517,13 +568,7 @@
           error
         );
 
-        setStatus(
-
-          'Network error. Please check your connection and try again.',
-
-          'error'
-
-        );
+        finish('Press send in WhatsApp and we have it. Did it not open?', 'success');
 
       } finally {
 

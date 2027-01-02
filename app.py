@@ -1,5 +1,6 @@
 
 import os
+import re
 from db_connection import get_db
 from portfolio import register_portfolio
 from blog import register_blog
@@ -453,6 +454,29 @@ def admin_pricing():
 # PUBLIC QUOTATION AND ENQUIRY SUBMISSION
 # =========================================================
 
+def full_number(text):
+    """One way of writing every number. UAE numbers work without +971."""
+    plus = text.strip().startswith(("+", "00"))
+    digits = re.sub(r"[^0-9]", "", text)
+
+    if digits.startswith("00"):
+        digits = digits[2:]
+
+    if digits.startswith("971"):
+        digits = "971" + digits[3:].lstrip("0")
+    elif not plus and re.fullmatch(r"0?(5[0-9]{8}|[2-9][0-9]{7})", digits):
+        digits = "971" + digits.lstrip("0")
+    elif not plus and len(digits) < 11:
+        return ""
+
+    if digits.startswith("971") and not re.fullmatch(
+        r"971(5[0-9]{8}|[2-9][0-9]{7})", digits
+    ):
+        return ""
+
+    return "+" + digits if 8 <= len(digits) <= 15 else ""
+
+
 @app.route("/api/enquiries", methods=["POST"])
 @csrf.exempt
 @limiter.limit("10 per minute")
@@ -492,6 +516,15 @@ def create_enquiry():
     message = data.get("message", "").strip()
 
     service = service or "General enquiry"
+
+    if phone:
+        phone = full_number(phone)
+
+        if not phone:
+            return jsonify({
+                "success": False,
+                "message": "Please check your WhatsApp number."
+            }), 400
 
     # The public form asks for a WhatsApp number; email is optional.
     if not name or not message or not (phone or email):

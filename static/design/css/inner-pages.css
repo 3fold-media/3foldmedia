@@ -1077,3 +1077,10 @@ body.fm-inner {
 .fm-inner .blog-empty h2 {
     color: #14131c;
 }
+
+.fm-inner .form__chat {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
